@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.exe
+*.o
+*.db
+*.db-wal
+*.db-shm
+kind-mine
+kind-mine-cuda
+kind-mine-metal

@@ -1,0 +1,34 @@
+[Unit]
+Description=Kind Pool (Kindelia PPLNS Mining Pool)
+After=network-online.target kindelia.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=kindelia
+Group=kindelia
+WorkingDirectory=/srv/kind/pool
+Environment=POOL_EXTRA_ARGS=--payout-dry-run
+EnvironmentFile=-/etc/kindelia/pool.env
+ExecStart=/usr/bin/python3 /srv/kind/pool/pool.py \
+  --node 127.0.0.1:8420 \
+  --udp-host 0.0.0.0 \
+  --udp-port 42010 \
+  --http-host 127.0.0.1 \
+  --http-port 8425 \
+  --db /var/lib/kindelia/pool.db \
+  --fee-bps 100 \
+  --maturity-blocks 60 \
+  --min-payout 1000000 \
+  --payout-fee 1000 \
+  --kindelia-bin /opt/kindelia/bin/kindelia \
+  $POOL_EXTRA_ARGS
+Restart=always
+RestartSec=3
+LimitNOFILE=65536
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/kindelia
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,207 @@
+diff --git a/clang/hash.c b/clang/hash.c
+index 9b58458..aa31ee7 100644
+--- a/clang/hash.c
++++ b/clang/hash.c
+@@ -45,32 +45,35 @@ static u64 keccak_roll(u64 x, u32 n) {
+ }
+ 
+ // Keccak-f[1600]: the permutation of the 25 lanes, 24 rounds of theta, rho
+-// and pi, chi, iota.
++// and pi, chi, iota. Theta goes from the lanes to b, rho and pi turn b, and
++// chi goes back. Each loop is short, rho and pi's 24 steps taken 6 at a
++// time, so that clang -O2 writes it out and the lanes stay in registers.
+ static void keccak(u64 lane[25]) {
+-  u64 c[5];
++  u64 b[25], c[5], d[5];
+   for (u32 round = 0; round < 24; round++) {
+     for (u32 x = 0; x < 5; x++) {
+       c[x] = lane[x] ^ lane[x + 5] ^ lane[x + 10] ^ lane[x + 15] ^ lane[x + 20];
+     }
+     for (u32 x = 0; x < 5; x++) {
+-      u64 d = c[(x + 4) % 5] ^ keccak_roll(c[(x + 1) % 5], 1);
+-      for (u32 y = 0; y < 25; y += 5) {
+-        lane[y + x] ^= d;
+-      }
+-    }
+-    u64 t = lane[1];
+-    for (u32 i = 0; i < 24; i++) {
+-      u32 j = KECCAK_LANE[i];
+-      u64 u = lane[j];
+-      lane[j] = keccak_roll(t, KECCAK_TURN[i]);
+-      t = u;
++      d[x] = c[(x + 4) % 5] ^ keccak_roll(c[(x + 1) % 5], 1);
+     }
+     for (u32 y = 0; y < 25; y += 5) {
+       for (u32 x = 0; x < 5; x++) {
+-        c[x] = lane[y + x];
++        b[y + x] = lane[y + x] ^ d[x];
++      }
++    }
++    u64 t = b[1];
++    for (u32 i = 0; i < 24; i += 6) {
++      for (u32 k = i; k < i + 6; k++) {
++        u32 j = KECCAK_LANE[k];
++        u64 u = b[j];
++        b[j] = keccak_roll(t, KECCAK_TURN[k]);
++        t = u;
+       }
++    }
++    for (u32 y = 0; y < 25; y += 5) {
+       for (u32 x = 0; x < 5; x++) {
+-        lane[y + x] ^= ~c[(x + 1) % 5] & c[(x + 2) % 5];
++        lane[y + x] = b[y + x] ^ (~b[y + (x + 1) % 5] & b[y + (x + 2) % 5]);
+       }
+     }
+     lane[0] ^= KECCAK_ROUND[round];
+diff --git a/clang/http.c b/clang/http.c
+index 1111111..2222222 100644
+--- a/clang/http.c
++++ b/clang/http.c
+@@ -345,6 +345,107 @@ static u32 http_check(Node* n, Bytes* b, const char* text) {
+   return 1;
+ }
+ 
++// Current candidate block work for an external pool server (local HTTP only).
++static u32 http_work(Node* n, Bytes* b, const char* name) {
++  if (!n->mining || !n->job.turn || n->block.size < BLOCK_BYTES) {
++    bytes_print(b, "{\"ok\":0,\"why\":\"not mining\"}");
++    return 1;
++  }
++  pthread_mutex_lock(&n->job.lock);
++  u64  turn = n->job.turn;
++  Hash core = n->job.core;
++  Diff diff = n->job.diff;
++  pthread_mutex_unlock(&n->job.lock);
++  u64 height = node_height(n);
++  u64 time   = 0;
++  for (u32 i = 0; i < 8; i++) {
++    time |= (u64)n->block.data[32 + i] << 8 * i;
++  }
++  Hash prev;
++  memcpy(prev.byte, n->block.data, 32);
++  bytes_print(b,
++              "{\"ok\":1,\"turn\":%llu,\"height\":%llu,\"prev\":\"%s\","
++              "\"time\":%llu,\"mine\":\"%s\",\"core\":\"%s\","
++              "\"mant\":%llu,\"expo\":%lld,\"reward\":%llu,"
++              "\"txns\":%u,\"stale\":%u,\"bytes\":%llu}",
++              turn, height, hash_text(prev), time, hash_text(n->mine),
++              hash_text(core), diff.mant, (long long)diff.expo,
++              block_reward(height), n->block_txns, n->stale, n->block.size);
++  return 1;
++}
++
++// Strict parser for "<decimal_turn>:<1..16_hex_nonc>" (fail-closed on junk/overflow).
++static u32 http_parse_submit(const char* s, u64* out_turn, u64* out_nonc) {
++  u64 turn = 0;
++  u64 nonc = 0;
++  if (!s || !isdigit((u8)*s)) {
++    return 0;
++  }
++  while (isdigit((u8)*s)) {
++    u64 d = (u64)(*s++ - '0');
++    if (turn > (UINT64_MAX - d) / 10) {
++      return 0;
++    }
++    turn = turn * 10 + d;
++  }
++  if (*s++ != ':') {
++    return 0;
++  }
++  u32 hlen = 0;
++  while (isxdigit((u8)*s)) {
++    if (++hlen > 16) {
++      return 0;
++    }
++    u8 c = (u8)*s++;
++    u64 v = c >= '0' && c <= '9' ? c - '0'
++          : c >= 'a' && c <= 'f' ? c - 'a' + 10
++          : c - 'A' + 10;
++    nonc = (nonc << 4) | v;
++  }
++  if (!hlen || (*s != '\0' && *s != '\n' && *s != '\r')) {
++    return 0;
++  }
++  *out_turn = turn;
++  *out_nonc = nonc;
++  return 1;
++}
++
++// Submits a solved nonce for the current candidate turn: "<turn>:<nonc_hex>".
++static u32 http_submit(Node* n, Bytes* b, const char* body) {
++  u64 turn = 0;
++  u64 nonc = 0;
++  if (!n->mining || n->block.size < BLOCK_BYTES
++      || !http_parse_submit(body, &turn, &nonc)) {
++    bytes_print(b, "{\"ok\":0,\"why\":\"bad submit\"}");
++    return 1;
++  }
++  pthread_mutex_lock(&n->job.lock);
++  u32  same = turn == n->job.turn;
++  Hash core = n->job.core;
++  Diff diff = n->job.diff;
++  pthread_mutex_unlock(&n->job.lock);
++  if (!same) {
++    bytes_print(b, "{\"ok\":0,\"why\":\"stale turn\"}");
++    return 1;
++  }
++  Hash h = core_hash(core, nonc);
++  if (!diff_meets(diff, h)) {
++    bytes_print(b, "{\"ok\":0,\"why\":\"insufficient work\"}");
++    return 1;
++  }
++  for (u32 i = 0; i < 8; i++) {
++    n->block.data[40 + i] = (u8)(nonc >> 8 * i);
++  }
++  Bytes block = {0};
++  bytes_push(&block, n->block.data, n->block.size);
++  u32 took = node_block(n, block.data, block.size, NULL);
++  node_job(n);
++  bytes_free(&block);
++  bytes_print(b, "{\"ok\":%u,\"hash\":\"%s\",\"height\":%llu}",
++              took == TOOK ? 1 : 0, hash_text(h), node_height(n));
++  return 1;
++}
++
+ static const Route ROUTES[] = {
+   {"GET / ",        http_page},    // the explorer
+   {"GET /info ",    http_info},    // the network, the best block, the node
+@@ -357,6 +442,8 @@ static const Route ROUTES[] = {
+   {"GET /pool",     http_pool},    // ?from=K: 32 Txs that wait, from the K-th
+   {"POST /tx ",     http_post},    // a Tx in hex: it joins the pool, or why not
+   {"POST /check ",  http_check},   // a file's text: would the Book take it?
++  {"GET /work ",    http_work},    // current mining job for an external pool
++  {"POST /submit ", http_submit},  // <turn>:<nonc_hex> solved by an external pool
+   {NULL,            NULL},
+ };
+ 
+diff --git a/clang/node.c b/clang/node.c
+index 3333333..4444444 100644
+--- a/clang/node.c
++++ b/clang/node.c
+@@ -309,6 +309,7 @@ static void node_job(Node* n) {
+   pthread_mutex_lock(&n->job.lock);
+   n->job.core = block_core(n->block.data, n->block.size);
+   n->job.diff = diff_at(node_height(n), last);
++  n->job.done = 0;
+   n->job.turn++;
+   pthread_mutex_unlock(&n->job.lock);
+ }
+@@ -1016,11 +1017,14 @@ static void* job_mine(void* arg) {
+         continue;
+       }
+       pthread_mutex_lock(&job->lock);
+-      job->done      = 1;
+-      job->done_nonc = nonc;
+-      job->done_turn = turn;
++      u32 won = turn == job->turn && !job->done;
++      if (won) {
++        job->done      = 1;
++        job->done_nonc = nonc;
++        job->done_turn = turn;
++      }
+       pthread_mutex_unlock(&job->lock);
+-      if (write(job->wake[1], "", 1) < 0) {
++      if (won && write(job->wake[1], "", 1) < 0) {
+         return NULL;
+       }
+       break;

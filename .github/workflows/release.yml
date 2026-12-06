@@ -1,0 +1,107 @@
+name: Build and Release Miners
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux-cpu:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build kind-mine (Linux x86_64)
+        run: |
+          gcc -O3 -Wall -Wextra -pthread kind-mine.c -o kind-mine-linux-x86_64
+          ./kind-mine-linux-x86_64 --bench --threads 2 --seconds 1
+      - name: Run pool unit tests
+        run: python3 tests/test_pool.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-cpu
+          path: kind-mine-linux-x86_64
+
+  build-linux-cuda:
+    runs-on: ubuntu-22.04
+    container:
+      image: nvidia/cuda:12.4.1-devel-ubuntu22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build kind-mine-cuda fatbin (sm_75..sm_90 + PTX)
+        run: |
+          nvcc -O3 -Xcompiler -pthread \
+            -gencode arch=compute_75,code=sm_75 \
+            -gencode arch=compute_80,code=sm_80 \
+            -gencode arch=compute_86,code=sm_86 \
+            -gencode arch=compute_89,code=sm_89 \
+            -gencode arch=compute_90,code=sm_90 \
+            -gencode arch=compute_90,code=compute_90 \
+            kind-mine.cu -o kind-mine-cuda-linux-x86_64
+          mkdir -p hiveos_pkg/kind-mine-cuda
+          cp kind-mine-cuda-linux-x86_64 hiveos_pkg/kind-mine-cuda/kind-mine-cuda
+          cp templates/hiveos/h-manifest.conf templates/hiveos/h-config.sh templates/hiveos/h-run.sh hiveos_pkg/kind-mine-cuda/
+          chmod +x hiveos_pkg/kind-mine-cuda/kind-mine-cuda hiveos_pkg/kind-mine-cuda/*.sh
+          tar -czf kind-mine-hiveos.tar.gz -C hiveos_pkg kind-mine-cuda
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-cuda
+          path: |
+            kind-mine-cuda-linux-x86_64
+            kind-mine-hiveos.tar.gz
+
+  build-macos-arm64:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build CPU and Apple Silicon Metal miners
+        run: |
+          clang -O3 -Wall -Wextra -pthread kind-mine.c -o kind-mine-macos-arm64
+          ./kind-mine-macos-arm64 --bench --threads 2 --seconds 1
+          clang -O3 -fobjc-arc -framework Metal -framework Foundation kind-mine-metal.m -o kind-mine-metal-macos-arm64
+          tar -czf kind-mine-metal-macos-arm64.tar.gz kind-mine-metal-macos-arm64 kind-mine.metal
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-arm64
+          path: |
+            kind-mine-macos-arm64
+            kind-mine-metal-macos-arm64.tar.gz
+
+  build-windows-cpu:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build kind-mine (Windows x86_64)
+        shell: bash
+        run: |
+          gcc -O3 -Wall -Wextra -pthread kind-mine.c -lws2_32 -o kind-mine-windows-x86_64.exe
+          ./kind-mine-windows-x86_64.exe --bench --threads 2 --seconds 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-cpu
+          path: kind-mine-windows-x86_64.exe
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build-linux-cpu, build-linux-cuda, build-macos-arm64, build-windows-cpu]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Generate SHA256SUMS.txt
+        working-directory: dist
+        run: sha256sum * > SHA256SUMS.txt
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1 \
+            && gh release upload "${GITHUB_REF_NAME}" dist/* --clobber \
+            || gh release create "${GITHUB_REF_NAME}" dist/* \
+              --title "Kind Pool Miners ${GITHUB_REF_NAME}" \
+              --notes "Prebuilt CPU, NVIDIA CUDA (sm_75-sm_90 fatbin, multi-GPU --devices all), Apple Silicon Metal, and HiveOS binaries for Kind Pool (udp.kindeliapool.com:42010)."

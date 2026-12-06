@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Kindelia mining pool: PPLNS payouts, live hashrate, blocks and payouts.">
+<title>Kind Pool</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23111d4d'/%3E%3Ctext x='16' y='21' font-family='Arial' font-weight='800' font-size='14' fill='%233ef7d7' text-anchor='middle'%3EKi%3C/text%3E%3C/svg%3E">
+<script id="ks-theme-boot">
+(function(){try{var t=localStorage.getItem("kind-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();
+</script>
+<style id="ks-ui">
+/* Kind design tokens v2 (minimal maximalist) — Ki Wallet, dashboard, explorer, pool, guides.
+   Scales are 12 OKLCH steps (1-2 backgrounds, 3-5 component fills, 6-8 borders,
+   9-10 solids, 11-12 text). Use the semantic tokens in product code; reach for the
+   raw scales only when building a new semantic token. Every text token clears
+   WCAG AA (4.5:1) on --bg, --surface and --hover in both themes.
+   Theme: follows the OS; force with <html data-theme="light|dark">. */
+
+:root {
+  color-scheme: light;
+  /* type */
+  --font-sans: "Inter Variable", "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", ui-monospace, "SF Mono", Consolas, monospace;
+  --text-xs: 12px; --text-sm: 13px; --text-base: 14px; --text-md: 16px; --text-lg: 20px; --text-xl: 28px; --text-2xl: 40px;
+  --leading: 1.5; --leading-tight: 1.2;
+  --weight-normal: 450; --weight-medium: 550; --weight-semibold: 620; --weight-bold: 700;
+  /* space (4px grid) */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-12: 48px;
+  /* radius */
+  --radius-sm: 6px; --radius: 8px; --radius-lg: 12px; --radius-xl: 16px; --radius-full: 999px;
+  /* control sizes */
+  --control-sm: 28px; --control: 34px; --control-lg: 40px;
+  --ease: cubic-bezier(.2,.7,.2,1); --dur: 140ms;
+  /* minimal maximalism: quiet structure, loud moments */
+  --text-display: clamp(56px, 8vw, 96px); --text-display-sm: clamp(40px, 5.5vw, 64px);
+  --weight-display: 760; --tracking-display: -0.045em;
+  --text-eyebrow: 11px; --tracking-eyebrow: 0.14em;
+  --radius-field: 24px;
+
+  --gray-1: #fcfdfe; --gray-2: #f7f8fc; --gray-3: #eef1f6; --gray-4: #e6e9ef; --gray-5: #dde1e7; --gray-6: #d2d6dc;
+  --gray-7: #bdc1c9; --gray-8: #898e96; --gray-9: #6b707a; --gray-10: #5d626b; --gray-11: #50555e; --gray-12: #1f232a;
+  --ki-1: #fcfdfe; --ki-2: #f6f8fe; --ki-3: #ecf1fe; --ki-4: #e0e9fe; --ki-5: #d4e0ff; --ki-6: #c4d5fe;
+  --ki-7: #a7bfff; --ki-8: #6787e8; --ki-9: #3857d8; --ki-10: #2c47c7; --ki-11: #2e49b2; --ki-12: #111d4d;
+  --green-1: #f8fffa; --green-2: #effcf2; --green-3: #e1f8e6; --green-4: #d1f4d9; --green-5: #c0eecb; --green-6: #ade6bb;
+  --green-7: #8fd4a1; --green-8: #4ea268; --green-9: #038342; --green-10: #047239; --green-11: #016732; --green-12: #012b12;
+  --amber-1: #fffcfa; --amber-2: #fff7ee; --amber-3: #ffeedb; --amber-4: #ffe5c5; --amber-5: #ffdaad; --amber-6: #facd95;
+  --amber-7: #ebb672; --amber-8: #bd7f20; --amber-9: #f7a307; --amber-10: #e39502; --amber-11: #764b00; --amber-12: #331e00;
+  --red-1: #fefcfc; --red-2: #fef6f6; --red-3: #ffecea; --red-4: #fee2de; --red-5: #fed6d1; --red-6: #fec5c0;
+  --red-7: #fea69e; --red-8: #da635e; --red-9: #ce2930; --red-10: #bc0b20; --red-11: #9e141e; --red-12: #45080a;
+
+  /* surfaces */
+  --bg: var(--gray-2);            /* page */
+  --surface: #ffffff;          /* cards, panels */
+  --surface-raised: #ffffff;   /* menus, dialogs */
+  --surface-sunken: var(--gray-2);   /* inputs, code wells */
+  --hover: var(--gray-3);         /* row and ghost-button hover */
+  --active: var(--gray-4);        /* pressed, selected */
+  /* lines */
+  --border: var(--gray-5);          /* hairline dividers, card edges */
+  --border-strong: var(--gray-8);   /* inputs, controls (>= 3:1) */
+  /* text */
+  --text: var(--gray-12);           /* body, headings */
+  --text-muted: var(--gray-11);     /* labels, secondary copy */
+  --text-subtle: var(--gray-10);    /* captions, placeholders (still >= 4.5:1) */
+  /* brand */
+  --accent: var(--ki-9);            /* primary buttons, selected tabs */
+  --accent-hover: var(--ki-10);
+  --on-accent: #ffffff;
+  --accent-text: var(--ki-11);      /* links, accent text on any surface */
+  --accent-soft: var(--ki-3);       /* tinted backgrounds */
+  --accent-border: var(--ki-6);
+  --focus: var(--ki-9);             /* focus ring */
+  /* status: soft bg, border, solid, text, text on solid */
+  --success-soft: var(--green-3); --success-border: var(--green-6); --success: var(--green-9); --success-text: var(--green-11); --on-success: #ffffff;
+  --warning-soft: var(--amber-3); --warning-border: var(--amber-6); --warning: var(--amber-9); --warning-text: var(--amber-11); --on-warning: var(--amber-12);
+  --danger-soft: var(--red-3);    --danger-border: var(--red-6);    --danger: var(--red-9);    --danger-text: var(--red-11);    --on-danger: #ffffff;
+  --info-soft: var(--ki-3);       --info-border: var(--ki-6);       --info: var(--ki-9);       --info-text: var(--ki-11);       --on-info: #ffffff;
+  /* data viz: fixed order, never cycled; validated for colour-blind separation */
+  --series-1: #3857d8; --series-2: #f47230; --series-3: #00b894; --series-4: #f2a600;
+  --series-5: #ee7fac; --series-6: #008a17; --series-7: #8f3fc9; --series-8: #ec4647;
+  --chart-grid: var(--gray-4); --chart-axis: var(--gray-7); --chart-fill: color-mix(in oklab, var(--series-1) 12%, transparent);
+  --shadow-sm: 0 1px 2px rgb(16 18 24 / 0.06);
+  --shadow-md: 0 4px 16px -4px rgb(16 18 24 / 0.12), 0 1px 3px rgb(16 18 24 / 0.06);
+  --scrim: rgb(10 11 14 / 0.45);
+  /* feature field: the one loud surface per screen (hero balance, headline stat) */
+  --field: var(--ki-12);
+  --field-border: var(--ki-12);
+  --on-field: #ffffff;
+  --on-field-muted: #bcc0cd;
+  --field-line: rgb(255 255 255 / 0.2);
+  /* spark: electric aqua, for live and highlight marks; text only on field or dark */
+  --spark: #3ef7d7;
+  --on-spark: #111d4d;
+  --spark-text: #007463;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+  --gray-1: #0a0b0e; --gray-2: #101215; --gray-3: #191b1f; --gray-4: #212429; --gray-5: #292c31; --gray-6: #33363d;
+  --gray-7: #44484f; --gray-8: #6a6f78; --gray-9: #8d929c; --gray-10: #9ca2ac; --gray-11: #b9bec6; --gray-12: #ebedf1;
+  --ki-1: #050a1a; --ki-2: #091025; --ki-3: #0e1838; --ki-4: #121f4b; --ki-5: #17265d; --ki-6: #1d2f71;
+  --ki-7: #2a408e; --ki-8: #4866c8; --ki-9: #4264e6; --ki-10: #3857d8; --ki-11: #a2bcff; --ki-12: #e5edff;
+  --green-1: #030f06; --green-2: #05160a; --green-3: #04220f; --green-4: #012c12; --green-5: #013617; --green-6: #01421e;
+  --green-7: #03572a; --green-8: #258349; --green-9: #32b364; --green-10: #46c473; --green-11: #84d39a; --green-12: #d6f7dd;
+  --amber-1: #130900; --amber-2: #1c0e00; --amber-3: #281701; --amber-4: #341e00; --amber-5: #3e2601; --amber-6: #4c2f01;
+  --amber-7: #633f03; --amber-8: #976203; --amber-9: #ffa914; --amber-10: #fec171; --amber-11: #edb162; --amber-12: #ffe9d0;
+  --red-1: #180504; --red-2: #220807; --red-3: #330c0b; --red-4: #440d0d; --red-5: #530e10; --red-6: #651214;
+  --red-7: #801f20; --red-8: #b8403d; --red-9: #d73337; --red-10: #c9222b; --red-11: #ffa098; --red-12: #fee7e4;
+
+  /* surfaces */
+  --bg: var(--gray-1);            /* page */
+  --surface: var(--gray-2);          /* cards, panels */
+  --surface-raised: var(--gray-3);   /* menus, dialogs */
+  --surface-sunken: var(--gray-1);   /* inputs, code wells */
+  --hover: var(--gray-4);         /* row and ghost-button hover */
+  --active: var(--gray-5);        /* pressed, selected */
+  /* lines */
+  --border: var(--gray-5);          /* hairline dividers, card edges */
+  --border-strong: var(--gray-8);   /* inputs, controls (>= 3:1) */
+  /* text */
+  --text: var(--gray-12);           /* body, headings */
+  --text-muted: var(--gray-11);     /* labels, secondary copy */
+  --text-subtle: var(--gray-10);    /* captions, placeholders (still >= 4.5:1) */
+  /* brand */
+  --accent: var(--ki-9);            /* primary buttons, selected tabs */
+  --accent-hover: var(--ki-10);
+  --on-accent: #ffffff;
+  --accent-text: var(--ki-11);      /* links, accent text on any surface */
+  --accent-soft: var(--ki-3);       /* tinted backgrounds */
+  --accent-border: var(--ki-6);
+  --focus: var(--ki-9);             /* focus ring */
+  /* status: soft bg, border, solid, text, text on solid */
+  --success-soft: var(--green-3); --success-border: var(--green-6); --success: var(--green-9); --success-text: var(--green-11); --on-success: var(--gray-1);
+  --warning-soft: var(--amber-3); --warning-border: var(--amber-6); --warning: var(--amber-9); --warning-text: var(--amber-11); --on-warning: var(--amber-1);
+  --danger-soft: var(--red-3);    --danger-border: var(--red-6);    --danger: var(--red-9);    --danger-text: var(--red-11);    --on-danger: #ffffff;
+  --info-soft: var(--ki-3);       --info-border: var(--ki-6);       --info: var(--ki-9);       --info-text: var(--ki-11);       --on-info: #ffffff;
+  /* data viz: fixed order, never cycled; validated for colour-blind separation */
+  --series-1: #5b7ffb; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05;
+  --series-5: #e24d8b; --series-6: #0aac23; --series-7: #a879ec; --series-8: #eb6263;
+  --chart-grid: var(--gray-4); --chart-axis: var(--gray-7); --chart-fill: color-mix(in oklab, var(--series-1) 18%, transparent);
+  --shadow-sm: 0 1px 2px rgb(16 18 24 / 0.4);
+  --shadow-md: 0 4px 16px -4px rgb(16 18 24 / 0.5), 0 1px 3px rgb(16 18 24 / 0.4);
+  --scrim: rgb(10 11 14 / 0.65);
+  /* feature field: the one loud surface per screen (hero balance, headline stat) */
+  --field: var(--ki-5);
+  --field-border: var(--ki-6);
+  --on-field: #ffffff;
+  --on-field-muted: #c3c7d5;
+  --field-line: rgb(255 255 255 / 0.2);
+  /* spark: electric aqua, for live and highlight marks; text only on field or dark */
+  --spark: #3ef7d7;
+  --on-spark: #111d4d;
+  --spark-text: #3ef7d7;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --gray-1: #0a0b0e; --gray-2: #101215; --gray-3: #191b1f; --gray-4: #212429; --gray-5: #292c31; --gray-6: #33363d;
+  --gray-7: #44484f; --gray-8: #6a6f78; --gray-9: #8d929c; --gray-10: #9ca2ac; --gray-11: #b9bec6; --gray-12: #ebedf1;
+  --ki-1: #050a1a; --ki-2: #091025; --ki-3: #0e1838; --ki-4: #121f4b; --ki-5: #17265d; --ki-6: #1d2f71;
+  --ki-7: #2a408e; --ki-8: #4866c8; --ki-9: #4264e6; --ki-10: #3857d8; --ki-11: #a2bcff; --ki-12: #e5edff;
+  --green-1: #030f06; --green-2: #05160a; --green-3: #04220f; --green-4: #012c12; --green-5: #013617; --green-6: #01421e;
+  --green-7: #03572a; --green-8: #258349; --green-9: #32b364; --green-10: #46c473; --green-11: #84d39a; --green-12: #d6f7dd;
+  --amber-1: #130900; --amber-2: #1c0e00; --amber-3: #281701; --amber-4: #341e00; --amber-5: #3e2601; --amber-6: #4c2f01;
+  --amber-7: #633f03; --amber-8: #976203; --amber-9: #ffa914; --amber-10: #fec171; --amber-11: #edb162; --amber-12: #ffe9d0;
+  --red-1: #180504; --red-2: #220807; --red-3: #330c0b; --red-4: #440d0d; --red-5: #530e10; --red-6: #651214;
+  --red-7: #801f20; --red-8: #b8403d; --red-9: #d73337; --red-10: #c9222b; --red-11: #ffa098; --red-12: #fee7e4;
+
+  /* surfaces */
+  --bg: var(--gray-1);            /* page */
+  --surface: var(--gray-2);          /* cards, panels */
+  --surface-raised: var(--gray-3);   /* menus, dialogs */
+  --surface-sunken: var(--gray-1);   /* inputs, code wells */
+  --hover: var(--gray-4);         /* row and ghost-button hover */
+  --active: var(--gray-5);        /* pressed, selected */
+  /* lines */
+  --border: var(--gray-5);          /* hairline dividers, card edges */
+  --border-strong: var(--gray-8);   /* inputs, controls (>= 3:1) */
+  /* text */
+  --text: var(--gray-12);           /* body, headings */
+  --text-muted: var(--gray-11);     /* labels, secondary copy */
+  --text-subtle: var(--gray-10);    /* captions, placeholders (still >= 4.5:1) */
+  /* brand */
+  --accent: var(--ki-9);            /* primary buttons, selected tabs */
+  --accent-hover: var(--ki-10);
+  --on-accent: #ffffff;
+  --accent-text: var(--ki-11);      /* links, accent text on any surface */
+  --accent-soft: var(--ki-3);       /* tinted backgrounds */
+  --accent-border: var(--ki-6);
+  --focus: var(--ki-9);             /* focus ring */
+  /* status: soft bg, border, solid, text, text on solid */
+  --success-soft: var(--green-3); --success-border: var(--green-6); --success: var(--green-9); --success-text: var(--green-11); --on-success: var(--gray-1);
+  --warning-soft: var(--amber-3); --warning-border: var(--amber-6); --warning: var(--amber-9); --warning-text: var(--amber-11); --on-warning: var(--amber-1);
+  --danger-soft: var(--red-3);    --danger-border: var(--red-6);    --danger: var(--red-9);    --danger-text: var(--red-11);    --on-danger: #ffffff;
+  --info-soft: var(--ki-3);       --info-border: var(--ki-6);       --info: var(--ki-9);       --info-text: var(--ki-11);       --on-info: #ffffff;
+  /* data viz: fixed order, never cycled; validated for colour-blind separation */
+  --series-1: #5b7ffb; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05;
+  --series-5: #e24d8b; --series-6: #0aac23; --series-7: #a879ec; --series-8: #eb6263;
+  --chart-grid: var(--gray-4); --chart-axis: var(--gray-7); --chart-fill: color-mix(in oklab, var(--series-1) 18%, transparent);
+  --shadow-sm: 0 1px 2px rgb(16 18 24 / 0.4);
+  --shadow-md: 0 4px 16px -4px rgb(16 18 24 / 0.5), 0 1px 3px rgb(16 18 24 / 0.4);
+  --scrim: rgb(10 11 14 / 0.65);
+  /* feature field: the one loud surface per screen (hero balance, headline stat) */
+  --field: var(--ki-5);
+  --field-border: var(--ki-6);
+  --on-field: #ffffff;
+  --on-field-muted: #c3c7d5;
+  --field-line: rgb(255 255 255 / 0.2);
+  /* spark: electric aqua, for live and highlight marks; text only on field or dark */
+  --spark: #3ef7d7;
+  --on-spark: #111d4d;
+  --spark-text: #3ef7d7;
+}
+
+/* Kind suite UI: minimal maximalist layer for the pool, mining hub, explorer and wiki.
+   Needs kind-tokens.css first. Class prefix: ks-
+   Rule of the system: quiet structure everywhere, one loud field per screen.
+   Edit here, then run `python3 kind-ui/sync.py` to inline into every page. */
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans);
+  font-size: var(--text-base); line-height: var(--leading); font-weight: var(--weight-normal);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+h1, h2, h3, h4 { margin: 0; line-height: var(--leading-tight); font-weight: var(--weight-semibold); letter-spacing: -0.015em; }
+p { margin: 0; }
+a { color: var(--accent-text); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+code, kbd, pre, .mono { font-family: var(--font-mono); }
+.mono { font-size: 0.93em; }
+.num { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-sm); }
+::selection { background: var(--ki-5); color: var(--text); }
+.ks-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ks-skip { position: absolute; left: 12px; top: -48px; z-index: 50; padding: 8px 12px; border-radius: var(--radius);
+  background: var(--accent); color: var(--on-accent); font-weight: var(--weight-medium); }
+.ks-skip:focus { top: 10px; }
+
+/* ---------- top bar ---------- */
+.ks-top { position: sticky; top: 0; z-index: 30; border-bottom: 1px solid var(--border);
+  background: color-mix(in oklab, var(--bg) 82%, transparent); backdrop-filter: saturate(1.4) blur(12px);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px); }
+.ks-top-in { max-width: 1200px; margin: 0 auto; height: 60px; padding: 0 24px; display: flex; align-items: center; gap: 20px; }
+.ks-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); font-weight: var(--weight-bold);
+  font-size: 15px; letter-spacing: -0.02em; white-space: nowrap; }
+.ks-brand:hover { text-decoration: none; }
+.ks-mark { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; flex: none;
+  background: var(--field); color: var(--spark); font-size: 12px; font-weight: 800; letter-spacing: -0.03em;
+  box-shadow: inset 0 0 0 1px var(--field-line); }
+.ks-brand small { font-weight: var(--weight-medium); color: var(--text-subtle); font-size: var(--text-sm); letter-spacing: 0; }
+.ks-suite { display: flex; gap: 2px; margin-left: 4px; }
+.ks-suite a { padding: 6px 11px; border-radius: var(--radius-full); color: var(--text-muted); font-size: var(--text-sm);
+  font-weight: var(--weight-medium); }
+.ks-suite a:hover { background: var(--hover); color: var(--text); text-decoration: none; }
+.ks-suite a[aria-current="page"] { background: var(--text); color: var(--bg); }
+.ks-top-end { margin-left: auto; display: flex; align-items: center; gap: 8px; min-width: 0; }
+@media (max-width: 760px) {
+  .ks-top-in { height: auto; padding: 10px 16px; flex-wrap: wrap; gap: 10px; }
+  .ks-suite { order: 3; width: 100%; margin: 0; overflow-x: auto; }
+  .ks-brand small { display: none; }
+}
+
+/* ---------- layout ---------- */
+.ks-wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+@media (max-width: 760px) { .ks-wrap { padding: 0 16px; } }
+.ks-main { padding-bottom: 96px; }
+.ks-section { margin-top: 72px; }
+.ks-section-head { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 8px 16px; align-items: end;
+  padding-bottom: 16px; margin-bottom: 20px; border-bottom: 1px solid var(--text); }
+.ks-index { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--text-subtle); padding-bottom: 3px; }
+.ks-section-head h2 { font-size: clamp(22px, 2.6vw, 30px); font-weight: var(--weight-display); letter-spacing: -0.03em; }
+.ks-section-head p { grid-column: 2; color: var(--text-muted); max-width: 68ch; }
+.ks-section-head .ks-aside { grid-column: 3; grid-row: 1 / span 2; align-self: end; }
+@media (max-width: 760px) {
+  .ks-section { margin-top: 56px; }
+  .ks-section-head { grid-template-columns: 40px minmax(0, 1fr); }
+  .ks-section-head .ks-aside { grid-column: 1 / -1; grid-row: auto; }
+}
+.ks-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 24px; }
+
+/* ---------- hero and the one loud field ---------- */
+.ks-hero { padding: 56px 0 24px; }
+.ks-eyebrow { font-size: var(--text-eyebrow); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase;
+  font-weight: var(--weight-semibold); color: var(--text-subtle); }
+.ks-display { font-size: var(--text-display); font-weight: var(--weight-display); letter-spacing: var(--tracking-display);
+  line-height: 0.95; margin-top: 12px; }
+.ks-display-sm { font-size: var(--text-display-sm); font-weight: var(--weight-display); letter-spacing: var(--tracking-display); line-height: 1; }
+.ks-lede { margin-top: 18px; font-size: var(--text-md); color: var(--text-muted); max-width: 62ch; line-height: 1.55; }
+.ks-field { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--radius-field);
+  background: var(--field); color: var(--on-field); border: 1px solid var(--field-border); padding: 36px; }
+/* matches k-hero in the design system: dot-grid texture fading in from the right */
+.ks-field::before { content: ""; position: absolute; inset: 0 0 0 auto; width: 55%; z-index: -1; pointer-events: none;
+  background-image: radial-gradient(var(--field-line) 1.4px, transparent 1.5px); background-size: 18px 18px;
+  mask-image: linear-gradient(90deg, transparent, #000 65%); -webkit-mask-image: linear-gradient(90deg, transparent, #000 65%); }
+.ks-field .ks-eyebrow { color: var(--on-field-muted); }
+.ks-field a { color: var(--spark); }
+.ks-field-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.ks-field-num { font-size: var(--text-display); font-weight: var(--weight-display); letter-spacing: var(--tracking-display);
+  line-height: 0.92; margin-top: 18px; font-variant-numeric: tabular-nums; word-break: break-word; }
+.ks-field-num .unit { font-size: 0.36em; letter-spacing: -0.01em; font-weight: var(--weight-bold); color: var(--spark); margin-left: 0.18em; }
+.ks-field-sub { margin-top: 12px; color: var(--on-field-muted); font-size: var(--text-md); }
+.ks-field-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-top: 32px;
+  border-top: 1px solid var(--field-line); }
+.ks-field-stats > div { padding: 16px 16px 0 0; }
+.ks-field-stats > div + div { padding-left: 16px; border-left: 1px solid var(--field-line); }
+.ks-field-stats .k { font-size: var(--text-xs); color: var(--on-field-muted); font-weight: var(--weight-medium); }
+.ks-field-stats .v { font-size: var(--text-lg); font-weight: var(--weight-semibold); margin-top: 4px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.ks-field-stats .s { font-size: var(--text-xs); color: var(--on-field-muted); margin-top: 2px; }
+@media (max-width: 760px) {
+  .ks-field { padding: 24px; }
+  .ks-field-stats > div + div { border-left: 0; padding-left: 0; }
+}
+
+/* ---------- live mark ---------- */
+.ks-live { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--spark); flex: none; outline: 4px solid rgb(62 247 215 / .18);
+  box-shadow: 0 0 0 0 color-mix(in oklab, var(--spark) 60%, transparent); animation: ks-pulse 2s var(--ease) infinite; }
+.ks-live.off { background: var(--danger); animation: none; outline-color: transparent; }
+.ks-live.idle { background: var(--warning); animation: none; outline-color: transparent; }
+@keyframes ks-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--spark) 55%, transparent); }
+  70% { box-shadow: 0 0 0 8px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .ks-live { animation: none; } * { scroll-behavior: auto; } }
+
+/* ---------- stat strip (quiet) ---------- */
+.ks-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border); }
+.ks-strip > div { padding: 18px 20px 18px 0; }
+.ks-strip > div + div { padding-left: 20px; border-left: 1px solid var(--border); }
+.ks-strip .k { font-size: var(--text-xs); color: var(--text-subtle); font-weight: var(--weight-medium); }
+.ks-strip .v { font-size: 26px; font-weight: var(--weight-semibold); letter-spacing: -0.03em; margin-top: 4px; font-variant-numeric: tabular-nums; line-height: 1.15; word-break: break-word; }
+.ks-strip .s { font-size: var(--text-xs); color: var(--text-subtle); margin-top: 4px; }
+@media (max-width: 760px) { .ks-strip > div + div { border-left: 0; padding-left: 0; border-top: 1px solid var(--border); } }
+
+/* ---------- panels ---------- */
+.ks-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 24px; }
+.ks-panel.flush { padding: 0; overflow: hidden; }
+.ks-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+.ks-panel-head h3 { font-size: var(--text-md); }
+.ks-empty { padding: 32px 20px; color: var(--text-subtle); text-align: center; }
+.ks-empty strong { display: block; color: var(--text); font-weight: var(--weight-semibold); margin-bottom: 4px; }
+
+/* ---------- chips ---------- */
+.ks-chip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: var(--radius-full);
+  font-size: var(--text-xs); font-weight: var(--weight-medium); border: 1px solid var(--border); background: var(--surface);
+  color: var(--text-muted); white-space: nowrap; }
+.ks-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .9; }
+.ks-chip.plain::before { display: none; }
+.ks-chip.ok { background: var(--success-soft); border-color: var(--success-border); color: var(--success-text); }
+.ks-chip.warn { background: var(--warning-soft); border-color: var(--warning-border); color: var(--warning-text); }
+.ks-chip.bad { background: var(--danger-soft); border-color: var(--danger-border); color: var(--danger-text); }
+.ks-chip.accent { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-text); }
+.ks-field .ks-chip { background: rgb(255 255 255 / 0.08); border-color: var(--field-line); color: var(--on-field); }
+.ks-field .ks-chip.ok::before { background: var(--spark); }
+.ks-field .ks-chip.warn::before { background: var(--amber-9); }
+.ks-field .ks-chip.bad::before { background: #ff8a80; }
+
+/* ---------- buttons ---------- */
+.ks-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: var(--control); padding: 0 16px;
+  font: inherit; font-size: var(--text-sm); font-weight: var(--weight-semibold); border-radius: var(--radius-full);
+  border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); cursor: pointer; white-space: nowrap;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), transform var(--dur) var(--ease); }
+.ks-btn:hover { background: var(--hover); text-decoration: none; }
+.ks-btn:active { transform: translateY(1px); }
+.ks-btn.primary { background: var(--text); border-color: var(--text); color: var(--bg); }
+.ks-btn.primary:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.ks-btn.ghost { background: transparent; border-color: transparent; color: var(--text-muted); }
+.ks-btn.ghost:hover { background: var(--hover); color: var(--text); }
+.ks-btn.sm { height: var(--control-sm); padding: 0 12px; font-size: var(--text-xs); }
+.ks-btn.lg { height: 48px; padding: 0 22px; font-size: var(--text-base); }
+.ks-btn.icon { width: var(--control); padding: 0; }
+.ks-btn svg { width: 16px; height: 16px; flex: none; }
+.ks-btn.is-done { color: var(--success-text); border-color: var(--success-border); background: var(--success-soft); }
+.ks-field .ks-btn { background: rgb(255 255 255 / 0.08); border-color: var(--field-line); color: var(--on-field); }
+.ks-field .ks-btn:hover { background: rgb(255 255 255 / 0.16); }
+.ks-field .ks-btn.primary { background: var(--spark); border-color: var(--spark); color: var(--on-spark); }
+.ks-field .ks-btn.primary:hover { background: #ffffff; border-color: #ffffff; color: var(--on-spark); }
+.ks-btn[aria-disabled="true"], .ks-btn:disabled { opacity: .5; cursor: not-allowed; }
+.ks-theme .sun { display: none; }
+:root[data-theme="dark"] .ks-theme .sun { display: block; }
+:root[data-theme="dark"] .ks-theme .moon { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ks-theme .sun { display: block; }
+  :root:not([data-theme="light"]) .ks-theme .moon { display: none; }
+}
+
+/* ---------- inputs ---------- */
+.ks-field-label, .ks-label { display: block; font-size: var(--text-xs); font-weight: var(--weight-semibold); color: var(--text-muted); margin-bottom: 6px; }
+.ks-input { width: 100%; height: 42px; padding: 0 14px; font: inherit; color: var(--text); background: var(--surface);
+  border: 1px solid var(--border-strong); border-radius: var(--radius-lg); transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
+.ks-input.mono { font-family: var(--font-mono); font-size: var(--text-sm); }
+.ks-input::placeholder { color: var(--text-subtle); }
+.ks-input:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 4px color-mix(in oklab, var(--focus) 22%, transparent); }
+.ks-input[aria-invalid="true"] { border-color: var(--danger); }
+.ks-hint { font-size: var(--text-xs); color: var(--text-subtle); margin-top: 6px; min-height: 18px; }
+.ks-hint.ok { color: var(--success-text); } .ks-hint.bad { color: var(--danger-text); }
+.ks-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: 16px; }
+.ks-search { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 18px; border-radius: var(--radius-full);
+  background: var(--surface); border: 1px solid var(--border-strong); transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
+.ks-search:focus-within { border-color: var(--focus); box-shadow: 0 0 0 4px color-mix(in oklab, var(--focus) 22%, transparent); }
+.ks-search svg { width: 18px; height: 18px; color: var(--text-subtle); flex: none; }
+.ks-search input { flex: 1; min-width: 0; height: 36px; border: 0; background: transparent; color: var(--text); font: inherit; font-family: var(--font-mono); font-size: var(--text-sm); }
+.ks-search input:focus { outline: none; }
+.ks-search input::placeholder { color: var(--text-subtle); font-family: var(--font-sans); }
+.ks-search.lg { padding: 8px 8px 8px 22px; }
+.ks-search.lg input { height: 44px; font-size: var(--text-md); }
+.ks-field .ks-search { background: rgb(255 255 255 / 0.06); border-color: var(--field-line); }
+.ks-field .ks-search input { color: var(--on-field); }
+.ks-field .ks-search input::placeholder, .ks-field .ks-search svg { color: var(--on-field-muted); }
+.ks-field .ks-search:focus-within { border-color: var(--spark); box-shadow: 0 0 0 4px color-mix(in oklab, var(--spark) 22%, transparent); }
+
+/* ---------- tabs ---------- */
+.ks-tabs { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--radius-full); background: var(--surface-sunken); border: 1px solid var(--border); max-width: 100%; overflow-x: auto; }
+.ks-tabs > a, .ks-tabs > button { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 14px; border: 0; border-radius: var(--radius-full);
+  background: transparent; color: var(--text-muted); font: inherit; font-size: var(--text-sm); font-weight: var(--weight-medium); cursor: pointer; white-space: nowrap; }
+.ks-tabs > a:hover, .ks-tabs > button:hover { color: var(--text); text-decoration: none; }
+.ks-tabs > [aria-selected="true"], .ks-tabs > [aria-current="page"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--border); }
+.ks-tabs .count { font-size: var(--text-xs); color: var(--text-subtle); font-variant-numeric: tabular-nums; }
+
+/* ---------- code ---------- */
+.ks-code { position: relative; background: var(--surface-sunken); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.ks-code pre { margin: 0; padding: 16px 18px; padding-right: 96px; font-size: var(--text-sm); line-height: 1.7; overflow-x: auto; white-space: pre; color: var(--text); }
+.ks-code .ks-btn { position: absolute; top: 10px; right: 10px; }
+.ks-code pre .p { color: var(--text-subtle); user-select: none; }
+.ks-field .ks-code { background: rgb(0 0 0 / 0.22); border-color: var(--field-line); }
+.ks-field .ks-code pre { color: var(--on-field); }
+.ks-field .ks-code pre .p { color: var(--on-field-muted); }
+
+/* ---------- tables ---------- */
+.ks-table-wrap { overflow-x: auto; }
+.ks-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.ks-table th { text-align: left; font-size: var(--text-xs); font-weight: var(--weight-semibold); color: var(--text-subtle);
+  padding: 10px 20px; border-bottom: 1px solid var(--border); white-space: nowrap; background: var(--surface); }
+.ks-table td { padding: 12px 20px; border-bottom: 1px solid var(--border); vertical-align: middle; white-space: nowrap; }
+.ks-table tbody tr:last-child td { border-bottom: 0; }
+.ks-table tbody tr:hover td { background: var(--hover); }
+.ks-table .right { text-align: right; }
+.ks-table td.wrap { white-space: normal; }
+.ks-table .mono { font-size: var(--text-xs); }
+.ks-table .dim { color: var(--text-subtle); }
+
+/* ---------- key/value ---------- */
+.ks-kv { display: grid; grid-template-columns: minmax(120px, 180px) minmax(0, 1fr); margin: 0; }
+.ks-kv dt, .ks-kv dd { padding: 12px 0; border-bottom: 1px solid var(--border); margin: 0; }
+.ks-kv dt { color: var(--text-subtle); font-size: var(--text-sm); font-weight: var(--weight-medium); padding-right: 16px; }
+.ks-kv dd { word-break: break-all; font-size: var(--text-sm); }
+.ks-kv dt:last-of-type, .ks-kv dd:last-of-type { border-bottom: 0; }
+@media (max-width: 560px) { .ks-kv { grid-template-columns: 1fr; } .ks-kv dt { border-bottom: 0; padding-bottom: 0; } }
+
+/* ---------- notes, banner, toast ---------- */
+.ks-note { padding: 14px 16px; border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--surface-sunken); color: var(--text-muted); font-size: var(--text-sm); }
+.ks-note.warn { background: var(--warning-soft); border-color: var(--warning-border); color: var(--warning-text); }
+.ks-note.bad { background: var(--danger-soft); border-color: var(--danger-border); color: var(--danger-text); }
+.ks-note.info { background: var(--info-soft); border-color: var(--info-border); color: var(--info-text); }
+.ks-toast { position: fixed; left: 50%; bottom: 24px; z-index: 60; transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+  padding: 10px 16px; border-radius: var(--radius-full); background: var(--text); color: var(--bg); font-size: var(--text-sm);
+  font-weight: var(--weight-medium); box-shadow: var(--shadow-md); transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease); }
+.ks-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- lists ---------- */
+.ks-list { list-style: none; margin: 0; padding: 0; counter-reset: ks; }
+.ks-list li { position: relative; padding: 14px 0 14px 44px; border-bottom: 1px solid var(--border); color: var(--text-muted); counter-increment: ks; }
+.ks-list li:last-child { border-bottom: 0; }
+.ks-list li::before { content: counter(ks, decimal-leading-zero); position: absolute; left: 0; top: 15px; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-subtle); }
+
+/* ---------- skeleton ---------- */
+.ks-skel { display: block; height: 14px; border-radius: 6px; background: linear-gradient(90deg, var(--hover), var(--active), var(--hover)); background-size: 200% 100%; animation: ks-skel 1.2s linear infinite; }
+@keyframes ks-skel { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .ks-skel { animation: none; } }
+
+/* ---------- footer ---------- */
+.ks-foot { border-top: 1px solid var(--border); padding: 28px 0 40px; color: var(--text-subtle); font-size: var(--text-sm); }
+.ks-foot .ks-wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+.ks-foot a { color: var(--text-muted); }
+
+/* utilities */
+.ks-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ks-between { justify-content: space-between; }
+.ks-muted { color: var(--text-muted); } .ks-subtle { color: var(--text-subtle); }
+.ks-gap-sm { margin-top: 12px; } .ks-gap { margin-top: 24px; }
+
+/* code inside headings reads as part of the heading */
+h1 code, h2 code, h3 code { background: none !important; border: 0 !important; padding: 0 !important; font-size: 0.82em; font-weight: inherit; }
+/* keep code wells and long text inside narrow grids */
+.ks-field > *, .ks-panel > *, .ks-code { min-width: 0; max-width: 100%; }
+.pool-connect > *, .calc > *, .ks-cols > * { min-width: 0; }
+.ks-field-sub, .ks-lede { overflow-wrap: anywhere; }
+@media (max-width: 760px) { .ks-strip .v { font-size: 22px; } .ks-search kbd { display: none; } }
+</style>
+<style>
+.pool-connect { margin-top: 28px; display: grid; gap: 10px; }
+.miner-result { margin-top: 20px; }
+.miner-result .ks-strip { border-top: 0; }
+</style>
+</head>
+<body>
+<a class="ks-skip" href="#main">Skip to content</a>
+<header class="ks-top">
+  <div class="ks-top-in">
+    <a class="ks-brand" href="./"><span class="ks-mark" aria-hidden="true">Ki</span><span id="pool-name">Kind Pool</span></a>
+    <nav class="ks-suite" aria-label="Kind suite">
+      <a aria-current="page" href="https://kindeliapool.com">Pool</a>
+      <a href="https://kindeliascan.com">Explorer</a>
+      <a href="https://minekindelia.com">Mine</a>
+      <a href="https://kindelia.wiki">Wiki</a>
+    </nav>
+    <div class="ks-top-end">
+      <span id="meta-line" class="ks-subtle num" style="font-size:var(--text-xs)">height -</span>
+      <button id="theme-btn" class="ks-btn ghost icon ks-theme" type="button" data-ks-theme aria-label="Switch light or dark theme">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="ks-main">
+  <div class="ks-wrap">
+    <section class="ks-hero" aria-labelledby="hero-label">
+      <div class="ks-field">
+        <div class="ks-field-top">
+          <div class="ks-row"><span id="live-dot" class="ks-live idle" aria-hidden="true"></span><span id="hero-label" class="ks-eyebrow">Pool hashrate, 15 min</span></div>
+          <div class="ks-row">
+            <span id="node-pill" class="ks-chip">connecting</span>
+            <span id="payout-pill" class="ks-chip">payouts</span>
+          </div>
+        </div>
+        <div id="st-hash" class="ks-field-num" aria-live="polite">0<span class="unit">H/s</span></div>
+        <div id="st-hash-sub" class="ks-field-sub num">1 min 0 H/s, 1 h 0 H/s</div>
+
+        <div class="ks-field-stats">
+          <div><div class="k">Active workers</div><div id="st-workers" class="v">0</div><div id="st-miners" class="s">0 addresses</div></div>
+          <div><div class="k">Blocks found</div><div id="st-blocks" class="v">0</div><div id="st-orphan" class="s">0 pending, 0.0% orphan</div></div>
+          <div><div class="k">Network difficulty</div><div id="st-diff" class="v">0</div><div id="st-reward" class="s">10 Ki per block</div></div>
+          <div><div class="k">Pool fee</div><div id="st-fee" class="v">1.00%</div><div id="st-terms" class="s">PPLNS, min 1 Ki</div></div>
+        </div>
+
+        <div class="pool-connect">
+          <div class="ks-eyebrow">Connect a miner</div>
+          <div class="ks-code">
+            <pre id="connect-cmd">kind-mine --pool pool.example.com:42010 --addr YOUR_64_HEX_ADDRESS --threads 4</pre>
+            <button id="copy-btn" class="ks-btn sm primary" type="button" data-copy="#connect-cmd"><span class="lbl">Copy</span></button>
+          </div>
+          <p class="ks-field-sub" style="font-size:var(--text-sm);margin-top:0">Replace the address with your own. On an NVIDIA GPU, run <code>kind-mine-cuda</code> with the same <code>--pool</code> and <code>--addr</code>, plus <code>--diff-hint 28</code> instead of <code>--threads</code>. <a href="https://minekindelia.com#setup">Generate a full setup</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="ks-section" aria-labelledby="h-lookup">
+      <div class="ks-section-head">
+        <span class="ks-index">01</span>
+        <h2 id="h-lookup">Your miner</h2>
+        <p>Paste your payout address to see your hashrate, unpaid balance and share counts.</p>
+      </div>
+      <form id="lookup-form" class="ks-search lg" role="search" novalidate>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <label for="addr-input" class="ks-sr">Payout address</label>
+        <input id="addr-input" type="text" placeholder="64-character hex address" maxlength="64" spellcheck="false" autocomplete="off" aria-describedby="addr-hint">
+        <button class="ks-btn primary" type="submit">Look up</button>
+      </form>
+      <div id="addr-hint" class="ks-hint">Your address is the 64 hex characters shown by Ki Wallet or <code>kindelia key</code>.</div>
+      <div id="miner-out" class="miner-result" aria-live="polite"></div>
+    </section>
+
+    <section class="ks-section" aria-labelledby="h-blocks">
+      <div class="ks-section-head">
+        <span class="ks-index">02</span>
+        <h2 id="h-blocks">Recent blocks</h2>
+        <p>Blocks found by the pool. Rewards are credited once a block is mature.</p>
+      </div>
+      <div class="ks-panel flush"><div id="blocks-wrap"><div class="ks-empty"><strong>No blocks found yet</strong>Blocks appear here as soon as the pool finds one.</div></div></div>
+    </section>
+
+    <section class="ks-section" aria-labelledby="h-payouts">
+      <div class="ks-section-head">
+        <span class="ks-index">03</span>
+        <h2 id="h-payouts">Recent payouts</h2>
+        <p>Each payout is a signed transaction. Follow the hash to see it on the explorer.</p>
+      </div>
+      <div class="ks-panel flush"><div id="payouts-wrap"><div class="ks-empty"><strong>No payouts sent yet</strong>Payouts start once balances pass the minimum.</div></div></div>
+    </section>
+  </div>
+</main>
+
+<footer class="ks-foot">
+  <div class="ks-wrap">
+    <span>Kind Pool. PPLNS, exact-integer accounting, each WOTS key signs once.</span>
+    <span><a href="https://kindelia.wiki/wots-safety.html">WOTS safety</a> &middot; <a href="https://kindeliascan.com">Explorer</a></span>
+  </div>
+</footer>
+
+<script id="ks-ui-js">
+/* Kind suite shared behaviour: theme toggle (remembered), copy buttons with feedback, toast. */
+(function () {
+  var KEY = "kind-theme";
+  var root = document.documentElement;
+  function current() {
+    return root.getAttribute("data-theme") ||
+      (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  }
+  function toast(msg) {
+    var t = document.getElementById("ks-toast");
+    if (!t) { t = document.createElement("div"); t.id = "ks-toast"; t.className = "ks-toast"; t.setAttribute("role", "status"); t.setAttribute("aria-live", "polite"); document.body.appendChild(t); }
+    t.textContent = msg; t.classList.add("show");
+    clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove("show"); }, 1800);
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", "");
+    ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select();
+    var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} document.body.removeChild(ta); return ok;
+  }
+  function copy(text, btn) {
+    function done(ok) {
+      if (btn) {
+        var label = btn.querySelector(".lbl") || btn;
+        if (!btn._orig) btn._orig = label.textContent;
+        label.textContent = ok ? "Copied" : "Copy failed";
+        btn.classList.toggle("is-done", ok);
+        clearTimeout(btn._h); btn._h = setTimeout(function () { label.textContent = btn._orig; btn.classList.remove("is-done"); }, 1600);
+      }
+      toast(ok ? "Copied to clipboard" : "Select the text and copy it manually");
+    }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
+    else done(fallbackCopy(text));
+  }
+  document.addEventListener("click", function (e) {
+    var th = e.target.closest("[data-ks-theme]");
+    if (th) {
+      var next = current() === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem(KEY, next); } catch (_) {}
+      return;
+    }
+    var c = e.target.closest("[data-copy]");
+    if (c) {
+      var src = c.getAttribute("data-copy");
+      var text = src.charAt(0) === "#" ? (document.querySelector(src) || {}).textContent || "" : src;
+      copy(text.trim(), c);
+    }
+  });
+  window.KS = { copy: copy, toast: toast };
+})();
+</script>
+<script>
+const UNITS = 1e6;
+const $ = id => document.getElementById(id);
+const SHOW = 10;
+let showAllBlocks = false;
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function hashParts(h) {
+  if (!h || h <= 0) return ["0", "H/s"];
+  const u = ["H/s", "kH/s", "MH/s", "GH/s", "TH/s", "PH/s"];
+  let i = 0;
+  while (h >= 1000 && i < u.length - 1) { h /= 1000; i++; }
+  return [h.toFixed(h >= 100 ? 1 : 2), u[i]];
+}
+function fmtHash(h) { return hashParts(h).join(" "); }
+function fmtKi(u) { return (Number(u || 0) / UNITS).toFixed(4) + " Ki"; }
+function shortHex(s) { return s && s.length > 16 ? s.slice(0, 8) + "…" + s.slice(-6) : (s || "-"); }
+function fmtAge(ts) {
+  if (!ts) return "-";
+  const d = Math.max(0, Math.floor(Date.now() / 1000 - ts));
+  if (d < 60) return d + "s ago";
+  if (d < 3600) return Math.floor(d / 60) + "m ago";
+  if (d < 86400) return Math.floor(d / 3600) + "h ago";
+  return Math.floor(d / 86400) + "d ago";
+}
+function chip(status) {
+  const cls = status === "confirmed" ? "ok" : status === "pending" || status === "sent" ? "warn" : "bad";
+  return '<span class="ks-chip ' + cls + '">' + esc(status) + '</span>';
+}
+function setChip(el, text, cls, title) { el.textContent = text; el.className = "ks-chip " + cls; el.title = title || ""; }
+
+async function refresh() {
+  try {
+    const [st, bl, py] = await Promise.all([
+      fetch("api/stats").then(r => r.json()),
+      fetch("api/blocks").then(r => r.json()),
+      fetch("api/payouts").then(r => r.json())
+    ]);
+    $("pool-name").textContent = st.pool_name || "Kind Pool";
+    setChip($("node-pill"), st.node_online ? "node online" : "node offline", st.node_online ? "ok" : "bad");
+    $("live-dot").className = "ks-live" + (st.node_online ? "" : " off");
+    if (st.payout_halted) {
+      setChip($("payout-pill"), "payouts halted", "bad", st.payout_halt_reason || "manual inspection required");
+    } else {
+      setChip($("payout-pill"), st.payout_dry_run ? "payouts dry-run" : "payouts live", st.payout_dry_run ? "warn" : "ok");
+    }
+    $("meta-line").textContent = "height " + Number(st.height).toLocaleString() + " · UDP " + st.udp_port;
+    const hp = hashParts(st.hashrate_15m);
+    $("st-hash").innerHTML = esc(hp[0]) + '<span class="unit">' + esc(hp[1]) + '</span>';
+    $("st-hash-sub").textContent = "1 min " + fmtHash(st.hashrate_1m) + ", 1 h " + fmtHash(st.hashrate_1h);
+    $("st-workers").textContent = Number(st.active_workers).toLocaleString();
+    $("st-miners").textContent = st.active_miners + " active addresses";
+    $("st-blocks").textContent = Number(st.blocks_confirmed).toLocaleString();
+    $("st-orphan").textContent = st.blocks_pending + " pending, " + (st.orphan_rate * 100).toFixed(1) + "% orphan";
+    $("st-diff").textContent = Number(st.net_diff || 0).toLocaleString();
+    $("st-reward").textContent = fmtKi(st.reward_units) + " per block";
+    $("st-fee").textContent = (st.fee_bps / 100).toFixed(2) + "%";
+    $("st-terms").textContent = "PPLNS, " + st.maturity_blocks + "-block maturity, min " + fmtKi(st.min_payout_units);
+    const ex = (st.explorer_url || "https://kindeliascan.com").replace(/\/+$/, "");
+    $("connect-cmd").textContent = "kind-mine --pool " + st.connect_host + ":" + st.udp_port + " --addr YOUR_64_HEX_ADDRESS --threads 4";
+
+    if (bl.blocks && bl.blocks.length) {
+      $("blocks-wrap").innerHTML = '<div class="ks-table-wrap"><table class="ks-table"><thead><tr><th>Height</th><th>Hash</th><th>Finder</th><th class="right">Reward</th><th>Status</th><th class="right">Age</th></tr></thead><tbody>' +
+        bl.blocks.slice(0, showAllBlocks ? bl.blocks.length : SHOW).map(b =>
+          '<tr><td class="num"><a href="' + ex + '/#block/' + encodeURIComponent(b.height) + '">' + esc(Number(b.height).toLocaleString()) + '</a></td>' +
+          '<td class="mono"><a href="' + ex + '/#block/' + encodeURIComponent(b.hash) + '" title="' + esc(b.hash) + '">' + esc(shortHex(b.hash)) + '</a></td>' +
+          '<td class="mono"><a href="' + ex + '/#entry/' + encodeURIComponent(b.finder_addr) + '" title="' + esc(b.finder_addr) + '">' + esc(shortHex(b.finder_addr)) + '</a></td>' +
+          '<td class="right num">' + fmtKi(b.reward + b.fees) + '</td><td>' + chip(b.status) + '</td><td class="right num dim">' + fmtAge(b.found_at) + '</td></tr>'
+        ).join("") + '</tbody></table></div>' +
+        (bl.blocks.length > SHOW ? '<div class="ks-row" style="justify-content:center;padding:12px;border-top:1px solid var(--border)"><button type="button" class="ks-btn sm" id="more-blocks">' + (showAllBlocks ? "Show the latest " + SHOW : "Show all " + bl.blocks.length + " blocks") + '</button></div>' : "");
+      const mb = $("more-blocks");
+      if (mb) mb.onclick = () => { showAllBlocks = !showAllBlocks; refresh(); };
+    }
+    if (py.payouts && py.payouts.length) {
+      $("payouts-wrap").innerHTML = '<div class="ks-table-wrap"><table class="ks-table"><thead><tr><th>Address</th><th class="right">Amount</th><th>Transaction</th><th>Status</th><th class="right">Age</th></tr></thead><tbody>' +
+        py.payouts.map(p =>
+          '<tr><td class="mono"><a href="' + ex + '/#entry/' + encodeURIComponent(p.addr) + '" title="' + esc(p.addr) + '">' + esc(shortHex(p.addr)) + '</a></td>' +
+          '<td class="right num">' + fmtKi(p.amount) + '</td>' +
+          '<td class="mono">' + (p.tx_hash ? '<a href="' + ex + '/#tx/' + encodeURIComponent(p.tx_hash) + '" title="' + esc(p.tx_hash) + '">' + esc(shortHex(p.tx_hash)) + '</a>' : '<span class="dim">not sent</span>') + '</td>' +
+          '<td>' + chip(p.status) + '</td><td class="right num dim">' + fmtAge(p.created_at) + '</td></tr>'
+        ).join("") + '</tbody></table></div>';
+    }
+  } catch (e) {
+    setChip($("node-pill"), "pool API unreachable", "bad", "Retrying every 5 seconds");
+    $("live-dot").className = "ks-live off";
+  }
+}
+
+const HINT_DEFAULT = 'Your address is the 64 hex characters shown by Ki Wallet or <code>kindelia key</code>.';
+$("addr-input").addEventListener("input", () => {
+  const v = $("addr-input").value.trim();
+  const hint = $("addr-hint");
+  $("addr-input").removeAttribute("aria-invalid");
+  if (!v) { hint.className = "ks-hint"; hint.innerHTML = HINT_DEFAULT; return; }
+  const ok = /^[0-9a-fA-F]{64}$/.test(v);
+  hint.className = "ks-hint" + (ok ? " ok" : "");
+  hint.textContent = ok ? "Valid address. Press Enter to look it up." : v.length + " of 64 characters";
+});
+
+$("lookup-form").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const addr = $("addr-input").value.trim().toLowerCase();
+  const out = $("miner-out");
+  const hint = $("addr-hint");
+  if (!/^[0-9a-f]{64}$/.test(addr)) {
+    $("addr-input").setAttribute("aria-invalid", "true");
+    hint.className = "ks-hint bad";
+    hint.textContent = "Expected 64 hex characters (0-9, a-f).";
+    out.innerHTML = "";
+    return;
+  }
+  out.innerHTML = '<div class="ks-strip"><div><span class="ks-skel" style="width:60%"></span></div><div><span class="ks-skel" style="width:50%"></span></div><div><span class="ks-skel" style="width:70%"></span></div></div>';
+  let r;
+  try { r = await fetch("api/miner/" + addr).then(x => x.json()); }
+  catch (_) { out.innerHTML = '<div class="ks-note bad">The pool API did not answer. Try again in a few seconds.</div>'; return; }
+  if (r.error) {
+    out.innerHTML = '<div class="ks-note"><strong>' + esc(r.error) + '</strong><br>If you only just connected, shares can take a minute to appear.</div>';
+    return;
+  }
+  const m = r.miner;
+  out.innerHTML =
+    '<div class="ks-strip">' +
+    '<div><div class="k">Hashrate, 15 min</div><div class="v">' + fmtHash(r.hashrate_15m) + '</div></div>' +
+    '<div><div class="k">Confirmed, unpaid</div><div class="v">' + fmtKi(m.confirmed_units) + '</div></div>' +
+    '<div><div class="k">Total paid</div><div class="v">' + fmtKi(m.paid_units) + '</div></div>' +
+    '<div><div class="k">Shares accepted</div><div class="v">' + Number(m.shares_accepted).toLocaleString() + '</div><div class="s">' + m.shares_stale + ' stale, ' + m.shares_invalid + ' invalid</div></div>' +
+    '</div>';
+});
+
+refresh();
+setInterval(refresh, 5000);
+</script>
+</body>
+</html>
