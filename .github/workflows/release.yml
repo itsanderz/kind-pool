@@ -54,7 +54,7 @@ jobs:
             kind-mine-hiveos.tar.gz
 
   build-macos-arm64:
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - name: Build CPU and Apple Silicon Metal miners
