@@ -100,8 +100,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1 \
-            && gh release upload "${GITHUB_REF_NAME}" dist/* --clobber \
-            || gh release create "${GITHUB_REF_NAME}" dist/* \
+          gh release view "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1 \
+            && gh release upload "${GITHUB_REF_NAME}" dist/* --repo "${GITHUB_REPOSITORY}" --clobber \
+            || gh release create "${GITHUB_REF_NAME}" dist/* --repo "${GITHUB_REPOSITORY}" \
               --title "Kind Pool Miners ${GITHUB_REF_NAME}" \
               --notes "Prebuilt CPU, NVIDIA CUDA (sm_75-sm_90 fatbin, multi-GPU --devices all), Apple Silicon Metal, and HiveOS binaries for Kind Pool (udp.kindeliapool.com:42010)."
