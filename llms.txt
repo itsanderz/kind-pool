@@ -1,0 +1,27 @@
+# Kind Pool (kindeliapool.com)
+
+> PPLNS SHA3-256 mining pool for Kindelia (`SPEC.md §1.11, §4, §7, §9`).
+> Status: Pre-mainnet testnet soak. Testnet Ki has no monetary value and resets at mainnet genesis.
+
+## Live Endpoints
+
+- UDP miner endpoint: `udp.kindeliapool.com:42010` (60-byte binary UDP protocol; 16-bit prefix + 48-bit nonce)
+- Pool stats JSON: `GET https://kindeliapool.com/api/stats`
+- Health check JSON: `GET https://kindeliapool.com/health`
+- Recent blocks JSON: `GET https://kindeliapool.com/api/blocks`
+- Recent payouts JSON: `GET https://kindeliapool.com/api/payouts`
+- Miner balance JSON: `GET https://kindeliapool.com/api/miner/<64_HEX_ADDR>`
+
+## Parameters & Safety
+
+- Fee: 1.00% PPLNS (`fee_bps=100`), 60-block maturity, 12-block payout confirmation depth, minimum payout 1 Ki (`1,000,000` units).
+- Payouts: Sequential WOTS-safe NanoBend multi-`Send` batches (up to 16 recipients per signature). State machine formally verified in TLA+ (`NoWotsKeyReuse`, `NoDoublePay`, `NoSilentMinerLoss`).
+- Never reuse a testnet WOTS key on mainnet.
+
+## Binaries, Protocol Spec & Agent Tools
+
+- Prebuilt Windows/Linux/macOS/HiveOS releases: https://github.com/itsanderz/kind-pool/releases/latest
+- 60-byte UDP protocol spec: https://github.com/itsanderz/kind-pool/blob/main/PROTOCOL.md
+- Mining hub & setup generator: https://minekindelia.com/llms.txt
+- Explorer & public JSON RPC: https://kindeliascan.com/llms.txt | https://api.kiscan.xyz/llms.txt
+- Protocol wiki & MCP server: https://kindelia.wiki/llms.txt | https://kindelia.wiki/SKILL.md
