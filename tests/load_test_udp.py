@@ -59,6 +59,8 @@ def run_load_test(num_workers: int = 1000, shares_per_worker: int = 4) -> int:
         "--payout-dry-run",
     ])
     pool = kp.KindPool(args, node, ledger)
+    # Simulate 1,000 distinct source IPs (bypass single-IP loopback HELLO burst cap)
+    pool.hello_limiter = kp.RateLimiter(rate=100000.0, burst=100000.0)
     pool.start()
     target = ("127.0.0.1", pool.udp_port)
 
