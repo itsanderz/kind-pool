@@ -425,6 +425,7 @@ typedef struct {
   u8 addr[32];
   char worker[16];
   u32 diff_hint;
+  u32 duty;
   struct sockaddr_in pool_sa;
 } GpuWorkerCfg;
 
@@ -505,8 +506,8 @@ static void run_gpu_worker(const GpuWorkerCfg* cfg) {
   sendto(sock, (const char*)hello, 44, 0,
          (const struct sockaddr*)&cfg->pool_sa, sizeof cfg->pool_sa);
 
-  printf("kind-mine-cuda: dev=%d gpu=%s (sm_%d%d, grid=%u) pool=%s:%d worker=%s addr=%.12s...\n",
-         cfg->device, prop.name, prop.major, prop.minor, grid,
+  printf("kind-mine-cuda: dev=%d gpu=%s (sm_%d%d, grid=%u, duty=%u%%) pool=%s:%d worker=%s addr=%.12s...\n",
+         cfg->device, prop.name, prop.major, prop.minor, grid, cfg->duty,
          cfg->host, cfg->port, cfg->worker, cfg->addr_hex);
   fflush(stdout);
 
@@ -553,10 +554,12 @@ static void run_gpu_worker(const GpuWorkerCfg* cfg) {
       job_dirty = 0;
     }
 
+    u64 t_launch = now_ms();
     cudaMemset(d_cnt, 0, sizeof(u32));
     u64 prefix_hi = ((u64)(prefix & 0xFFFFu)) << 48;
     mine_kernel<<<grid, BLOCK_THREADS>>>(prefix_hi, local, d_found, d_cnt);
     cudaMemcpy(h_cnt, d_cnt, sizeof(u32), cudaMemcpyDeviceToHost);
+    u64 dt_launch = now_ms() - t_launch;
     total_hashes += hashes_per_launch;
     local = (local + hashes_per_launch) & 0x0000FFFFFFFFFFFFULL;
 
@@ -572,6 +575,13 @@ static void run_gpu_worker(const GpuWorkerCfg* cfg) {
         sendto(sock, (const char*)pkt, 16, 0,
                (const struct sockaddr*)&cfg->pool_sa, sizeof cfg->pool_sa);
       }
+    }
+
+    if (cfg->duty < 100) {
+      u64 work_ms = dt_launch ? dt_launch : 1ULL;
+      u64 pause_ms = (work_ms * (100ULL - cfg->duty)) / cfg->duty;
+      if (pause_ms > 2000ULL) pause_ms = 2000ULL;
+      if (pause_ms > 0) sleep_ms((u32)pause_ms);
     }
 
     now = now_ms();
@@ -615,6 +625,7 @@ int main(int argc, char** argv) {
   int device = 0;
   int device_set = 0;
   u32 diff_hint = 28; // 2^28 = 268M default starting diff for GPUs
+  u32 duty = 100;
   int bench = 0;
   int self_test = 0;
   u32 bench_secs = 3;
@@ -626,11 +637,18 @@ int main(int argc, char** argv) {
     else if (!strcmp(argv[i], "--device") && i + 1 < argc) { device = atoi(argv[++i]); device_set = 1; }
     else if (!strcmp(argv[i], "--devices") && i + 1 < argc) devices_arg = argv[++i];
     else if (!strcmp(argv[i], "--diff-hint") && i + 1 < argc) diff_hint = (u32)strtoul(argv[++i], NULL, 10);
+    else if (!strcmp(argv[i], "--duty") && i + 1 < argc) {
+      duty = (u32)strtoul(argv[++i], NULL, 10);
+      if (duty < 1 || duty > 100) {
+        fprintf(stderr, "error: --duty must be between 1 and 100\n");
+        return 1;
+      }
+    }
     else if (!strcmp(argv[i], "--bench")) bench = 1;
     else if (!strcmp(argv[i], "--self-test")) self_test = 1;
     else if (!strcmp(argv[i], "--seconds") && i + 1 < argc) bench_secs = (u32)strtoul(argv[++i], NULL, 10);
     else {
-      fprintf(stderr, "usage: kind-mine-cuda --pool HOST:PORT --addr <64-hex> [--worker NAME] [--device N | --devices all|0,1] [--diff-hint EXP]\n"
+      fprintf(stderr, "usage: kind-mine-cuda --pool HOST:PORT --addr <64-hex> [--worker NAME] [--device N | --devices all|0,1] [--diff-hint EXP] [--duty 1..100]\n"
                       "       kind-mine-cuda --bench [--seconds S] [--device N | --devices all|0,1]\n"
                       "       kind-mine-cuda --self-test [--device N | --devices all|0,1]\n");
       return 1;
@@ -715,6 +733,7 @@ int main(int argc, char** argv) {
     cfgs[i].addr_hex = addr_arg;
     memcpy(cfgs[i].addr, addr, 32);
     cfgs[i].diff_hint = diff_hint;
+    cfgs[i].duty = duty;
     cfgs[i].pool_sa = pool_sa;
     if (ndevs == 1) {
       snprintf(cfgs[i].worker, sizeof cfgs[i].worker, "%.8s", worker_arg);

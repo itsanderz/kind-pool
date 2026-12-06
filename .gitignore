@@ -8,3 +8,8 @@ __pycache__/
 kind-mine
 kind-mine-cuda
 kind-mine-metal
+*.key
+*.sent
+*.exp
+*.lib
+logs/
