@@ -21,7 +21,7 @@ We built and deployed a zero-dependency mining & explorer suite above `SPEC.md �
 **What's verified so far:**
 - **NVIDIA CUDA fatbin (`sm_75`–`sm_90`, `--devices all`):** bit-exact against `vectors.json`, `2.008 GH/s` on RTX 3090 (0 bytes register spill). Prebuilt Linux, Windows, and HiveOS binaries in Releases.
 - **CPU (`kind-mine.c`):** register-resident Keccak, `11.71 MH/s` on 4 threads (~2.93 MH/s/core).
-- **Apple Silicon Metal (`kind-mine-metal`):** compiled on `macos-latest` arm64 — looking for M1/M2/M3/M4 `--bench` reports!
+- **Apple Silicon Metal (`kind-mine-metal`):** compiled on `macos-latest` arm64; looking for M1/M2/M3/M4 `--bench` reports.
 - **Live WOTS-safe NanoBend batched payouts:** TLA+ / TLC verified (`NoWotsKeyReuse`, `NoDoublePay`, `NoSilentMinerLoss`), plus live on-chain batched payout confirmed on testnet (`tx b5a24ee1106894c7fdf04c82b925f66529d7c4a4117b6838f1b727c5111dea24`).
 - **UDP pool capacity:** load-tested at `1,000` concurrent workers / `9,496` valid SHA3-256 shares/sec, `0` drops.
 - **Open 60-byte UDP protocol:** `PROTOCOL.md` is public so any third-party miner (OpenCL/HIP/Rust/Stratum bridge) can integrate directly.
@@ -40,7 +40,7 @@ If you have an RTX 4090/5090, multi-GPU rig, or Apple Silicon Mac, run `--bench`
 ## 2. X / Twitter Thread (3 Crisp Posts, Zero Slop)
 
 **Post 1:**
-[TESTNET ONLY] Built and deployed an open-source mining pool + multi-GPU CUDA/CPU/Metal miner suite for Kindelia's pre-mainnet testnet. Zero L1 changes, zero external dependencies. (Testnet Ki has no value; chain resets at mainnet genesis — use a throwaway testnet address.)
+[TESTNET ONLY] Built and deployed an open-source mining pool + multi-GPU CUDA/CPU/Metal miner suite for Kindelia's pre-mainnet testnet. Zero L1 changes, zero external dependencies. (Testnet Ki has no value; chain resets at mainnet genesis, so use a throwaway testnet address.)
 
 - Hub & 1-liners: https://minekindelia.com
 - Live testnet pool: https://kindeliapool.com

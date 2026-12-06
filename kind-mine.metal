@@ -1,4 +1,4 @@
-// kind-mine.metal — Apple Silicon Metal compute kernel for Kind Pool (SPEC.md §9).
+// kind-mine.metal: Apple Silicon Metal compute kernel for Kind Pool (SPEC.md §9).
 //
 // Specialized 40-byte SHA3-256(core || le64(nonc)) Keccak-f[1600] kernel with
 // partial Chi on round 23 and precomputed 256-bit target comparison.

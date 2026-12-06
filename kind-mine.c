@@ -1,4 +1,4 @@
-// kind-mine.c — standalone fast CPU miner for Kind Pool (SPEC.md §9).
+// kind-mine.c: standalone fast CPU miner for Kind Pool (SPEC.md §9).
 //
 // Zero external dependencies. Uses register-resident Keccak-f[1600] specialized
 // for the 40-byte SHA3-256(core || le64(nonc)) mining inner loop.

@@ -1,4 +1,4 @@
-// kind-mine-metal.m — Apple Silicon Metal GPU host client for Kind Pool (SPEC.md §9).
+// kind-mine-metal.m: Apple Silicon Metal GPU host client for Kind Pool (SPEC.md §9).
 //
 // Zero external dependencies beyond macOS Metal + Foundation frameworks.
 // Speaks the identical 60-byte UDP pool protocol and 48-bit nonce space as kind-mine.cu.

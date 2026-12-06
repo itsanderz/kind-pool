@@ -1,4 +1,4 @@
-// kind-mine.cu — Hardware-native CUDA GPU miner for Kind Pool (SPEC.md §9).
+// kind-mine.cu: Hardware-native CUDA GPU miner for Kind Pool (SPEC.md §9).
 //
 // Zero external dependencies beyond CUDA runtime + OS sockets.
 // Specialized 40-byte SHA3-256(core || le64(nonc)) Keccak-f[1600] kernel:
