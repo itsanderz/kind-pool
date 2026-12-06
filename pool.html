@@ -506,6 +506,7 @@ h1 code, h2 code, h3 code { background: none !important; border: 0 !important; p
       <a href="https://kindelia.wiki">Wiki</a>
     </nav>
     <div class="ks-top-end">
+      <span class="ks-chip warn">testnet only</span>
       <span id="meta-line" class="ks-subtle num" style="font-size:var(--text-xs)">height -</span>
       <button id="theme-btn" class="ks-btn ghost icon ks-theme" type="button" data-ks-theme aria-label="Switch light or dark theme">
         <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
@@ -542,7 +543,7 @@ h1 code, h2 code, h3 code { background: none !important; border: 0 !important; p
             <pre id="connect-cmd">kind-mine --pool pool.example.com:42010 --addr YOUR_64_HEX_ADDRESS --threads 4</pre>
             <button id="copy-btn" class="ks-btn sm primary" type="button" data-copy="#connect-cmd"><span class="lbl">Copy</span></button>
           </div>
-          <p class="ks-field-sub" style="font-size:var(--text-sm);margin-top:0">Replace the address with your own. Download prebuilt Windows, Linux, and macOS binaries from <a href="https://github.com/itsanderz/kind-pool/releases/latest">GitHub Releases</a> (multi-GPU NVIDIA: <code>kind-mine-cuda --devices all --diff-hint 28</code>), read the <a href="https://github.com/itsanderz/kind-pool/blob/main/PROTOCOL.md">UDP protocol spec</a>, or <a href="https://minekindelia.com#setup">generate a full setup</a>.</p>
+          <p class="ks-field-sub" style="font-size:var(--text-sm);margin-top:0"><strong>Testnet only:</strong> Kindelia mainnet has not launched yet. Testnet Ki has no monetary value, this chain resets at mainnet genesis, and you should use a throwaway testnet address. Download prebuilt Windows, Linux, and macOS binaries from <a href="https://github.com/itsanderz/kind-pool/releases/latest">GitHub Releases</a> (multi-GPU NVIDIA: <code>kind-mine-cuda --devices all --diff-hint 28</code>), read the <a href="https://github.com/itsanderz/kind-pool/blob/main/PROTOCOL.md">UDP protocol spec</a>, or <a href="https://minekindelia.com#setup">generate a full setup</a>.</p>
         </div>
       </div>
     </section>

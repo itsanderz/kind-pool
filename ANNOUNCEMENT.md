@@ -6,7 +6,9 @@ Ready-to-post, zero-hype announcements for Kindelia community channels (`discord
 
 ## 1. Kindelia Discord (`discord.bend-lang.org`)
 
-**Public Kindelia Testnet Pool + Multi-GPU CUDA / CPU / Apple Silicon Miners Live**
+**Public Kindelia TESTNET Pool + Multi-GPU CUDA / CPU / Apple Silicon Miners Live**
+
+> **TESTNET ONLY:** Kindelia mainnet has not launched yet. This pool runs on a public test chain for pre-mainnet hardware benchmarking and payout soak testing. Testnet Ki has no monetary value, the chain will reset when mainnet launches, and you should use a fresh throwaway testnet address (never reuse testnet WOTS keys on mainnet).
 
 We built and deployed a zero-dependency mining & explorer suite above `SPEC.md §1.11` (zero L1 consensus changes) and opened it for community testnet soak ahead of mainnet:
 
@@ -38,11 +40,11 @@ If you have an RTX 4090/5090, multi-GPU rig, or Apple Silicon Mac, run `--bench`
 ## 2. X / Twitter Thread (3 Crisp Posts, Zero Slop)
 
 **Post 1:**
-Built and deployed an open-source mining pool + multi-GPU CUDA/CPU/Metal miner suite for Kindelia ahead of mainnet. Zero L1 changes, zero external dependencies.
+[TESTNET ONLY] Built and deployed an open-source mining pool + multi-GPU CUDA/CPU/Metal miner suite for Kindelia's pre-mainnet testnet. Zero L1 changes, zero external dependencies. (Testnet Ki has no value; chain resets at mainnet genesis — use a throwaway testnet address.)
 
 - Hub & 1-liners: https://minekindelia.com
 - Live testnet pool: https://kindeliapool.com
-- Explorer: https://kindeliascan.com
+- Testnet explorer: https://kindeliascan.com
 - Prebuilt binaries: https://github.com/itsanderz/kind-pool/releases/latest
 
 **Post 2:**
