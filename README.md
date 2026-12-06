@@ -2,6 +2,8 @@
 
 PPLNS mining pool server, local node bridge patch, standalone CPU/CUDA/Metal miners, UDP protocol spec, and dashboard for Kindelia (`kindeliapool.com`).
 
+> **TESTNET ONLY:** Kindelia mainnet has not launched yet. `udp.kindeliapool.com:42010` currently runs on a public test chain for hardware benchmarking and soak testing. Testnet Ki has no monetary value, the chain resets at mainnet genesis, and miners should use a throwaway testnet address (never reuse testnet WOTS keys on mainnet).
+
 ## Spec Boundary
 
 Respects `SPEC.md §1.11` (pool and transport are free per client). Implements `SPEC.md §9` (`H(core || nonc)` SHA3-256 and exact `hash * difficulty < 2^256` integer check) and `SPEC.md §4, §7` (sequential WOTS payout signing, at most one transaction in flight). Zero L1 consensus changes.
