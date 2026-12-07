@@ -930,11 +930,14 @@ h1 code, h2 code, h3 code { background: none !important; border: 0 !important; p
         <div>
           <span class="ks-label">Run this</span>
           <div class="ks-code">
-            <pre id="connect-cmd">kind-mine --pool pool.example.com:42010 --addr YOUR_64_HEX_ADDRESS --threads 4</pre>
+            <pre id="connect-cmd">kind-mine --pool udp.kindeliapool.com:42010 --addr YOUR_64_HEX_ADDRESS --threads 4</pre>
             <button id="copy-btn" class="ks-btn sm primary" type="button" data-copy="#connect-cmd"><span class="lbl">Copy</span></button>
           </div>
           <p id="cmd-hint" class="ks-hint">Get the prebuilt binary from GitHub Releases.</p>
-          <p class="ks-note warn" style="margin-top:14px"><strong>Testnet only:</strong> Kindelia mainnet has not launched yet. Testnet Ki has no monetary value, this chain resets at mainnet genesis, and you should use a throwaway testnet address. Download prebuilt Windows, Linux, and macOS binaries from <a href="https://github.com/itsanderz/kind-pool/releases/latest">GitHub Releases</a> (multi-GPU NVIDIA: <code>kind-mine-cuda --devices all --diff-hint 28</code>), read the <a href="https://github.com/itsanderz/kind-pool/blob/main/PROTOCOL.md">UDP protocol spec</a>, or <a href="https://minekindelia.com#setup">generate a full setup</a>.</p>
+          <p class="ks-note warn" style="margin-top:14px"><strong>Testnet only:</strong> Mainnet has not launched yet. Testnet Ki has no monetary value, this chain resets at mainnet genesis, and you should use a throwaway testnet address.</p>
+          <details style="margin-top:10px"><summary class="ks-subtle" style="cursor:pointer;font-size:var(--text-sm);padding:4px 0">Advanced options &amp; templates</summary>
+            <p class="ks-hint" style="margin-top:8px">Optional flags: <code>--worker rig1</code> to tag a machine, or <code>--diff-hint 28</code> for multi-GPU rigs. Checksums and templates: <a href="https://minekindelia.com/SHA256SUMS.txt">SHA256SUMS</a> &middot; <a href="https://github.com/itsanderz/kind-pool/blob/main/templates/vastai-cuda.sh">Vast.ai</a> &middot; <a href="https://github.com/itsanderz/kind-pool/blob/main/templates/hiveos-custom-miner.md">HiveOS</a> &middot; <a href="https://github.com/itsanderz/kind-pool/blob/main/PROTOCOL.md">UDP protocol spec</a>.</p>
+          </details>
         </div>
       </div>
     </section>
@@ -1066,7 +1069,8 @@ h1 code, h2 code, h3 code { background: none !important; border: 0 !important; p
         btn.classList.toggle("is-done", ok);
         clearTimeout(btn._h); btn._h = setTimeout(function () { label.textContent = btn._orig; btn.classList.remove("is-done"); }, 1600);
       }
-      toast(ok ? "Copied. Paste it into your terminal." : "Select the text and copy it manually");
+      var customMsg = btn && btn.getAttribute("data-copy-msg");
+      toast(ok ? (customMsg || "Copied to clipboard.") : "Select the text and copy it manually.");
       document.dispatchEvent(new CustomEvent("ks:copied", { detail: { ok: ok, btn: btn } }));
     }
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
@@ -1196,9 +1200,13 @@ h1 code, h2 code, h3 code { background: none !important; border: 0 !important; p
     ["Mine", "Estimate my Ki", "https://minekindelia.com/#yield", "calculator"],
     ["Mine", "Hardware ranking", "https://minekindelia.com/#hardware", "measured hashrates"],
     ["Mine", "Set up a miner", "https://minekindelia.com/#setup", "CPU, CUDA, Metal"],
-    ["Wiki", "Overview", "https://kindelia.wiki/index.html", ""],
+    ["Apps", "Permanent Apps (/app/)", "https://kindeliascan.com/app/", "sandboxed on-chain apps"],
+    ["API", "Public JSON API", "https://api.kiscan.xyz/", "read-only node and history RPC"],
+    ["API", "API & Short-Link Docs", "https://kindelia.wiki/api.html", "curl examples, kiscan.xyz"],
+    ["Tools", "Agent MCP Server", "https://kindelia.wiki/SKILL.md", "kind-mcp read-only tools"],
+    ["Wiki", "Overview", "https://kindelia.wiki/index.html", "start in 60s"],
     ["Wiki", "Why Kindelia", "https://kindelia.wiki/why-kindelia.html", ""],
-    ["Wiki", "WOTS safety", "https://kindelia.wiki/wots-safety.html", "never sign twice"],
+    ["Wiki", "WOTS safety", "https://kindelia.wiki/wots-safety.html", "one wallet, one device"],
     ["Wiki", "PoW and mining", "https://kindelia.wiki/pow-and-mining.html", "difficulty, orphans"],
     ["Wiki", "NanoBend and apps", "https://kindelia.wiki/nanobend.html", ""],
     ["Wiki", "Node operations", "https://kindelia.wiki/node-ops.html", ""],
@@ -1234,10 +1242,12 @@ h1 code, h2 code, h3 code { background: none !important; border: 0 !important; p
     } else if (/^\d{1,12}$/.test(ql)) {
       out.push({ g: "Explorer", t: "Block " + Number(ql).toLocaleString(), s: "by height", href: SCAN + "#block/" + ql, ic: "#" });
     } else if (/^@\d{1,12}$/.test(ql)) {
+      out.push({ g: "Apps", t: "Open App " + ql, s: "sandboxed on-chain app", href: SCAN + "app/" + ql, ic: "@" });
       out.push({ g: "Explorer", t: "Book entry " + ql, s: "NanoBend definition", href: SCAN + "#book/" + ql.slice(1), ic: "@" });
     }
     var words = ql.split(/\s+/).filter(Boolean);
-    SUITE.forEach(function (r) {
+    var pool = SUITE.concat(window.WIKI_INDEX || []);
+    pool.forEach(function (r) {
       var hay = (r[0] + " " + r[1] + " " + r[3]).toLowerCase();
       if (words.every(function (w) { return hay.indexOf(w) >= 0; })) out.push({ g: r[0], t: esc(r[1]), s: r[3], href: r[2], ic: r[0].charAt(0) });
     });
@@ -1317,7 +1327,7 @@ function renderCmd() {
   const ok = isAddr(raw) && !/^0+$/.test(raw);
   const addr = ok ? raw : "YOUR_64_HEX_ADDRESS";
   $("connect-cmd").textContent = miner === "gpu"
-    ? "kind-mine-cuda --pool " + host + " --addr " + addr + " --devices all --diff-hint 28"
+    ? "kind-mine-cuda --pool " + host + " --addr " + addr + " --devices all"
     : "kind-mine --pool " + host + " --addr " + addr + " --threads 4";
   $("cmd-hint").innerHTML = miner === "gpu"
     ? 'Get the prebuilt binary from <a href="https://github.com/itsanderz/kind-pool/releases/latest">GitHub Releases</a>. <code>--devices all</code> uses every NVIDIA card. Measured 2.008 GH/s on an RTX 3090.'
@@ -1465,21 +1475,31 @@ async function lookup(addr, quiet) {
   window._prevConf = m.confirmed_units;
   const gain = quiet && prevConf != null && m.confirmed_units > prevConf
     ? ' <span class="ks-chip ok ks-rise" style="vertical-align:middle">+' + ((m.confirmed_units - prevConf) / UNITS).toFixed(4) + ' Ki</span>' : '';
+  const minPay = lastStats ? Number(lastStats.min_payout_units || UNITS) : UNITS;
+  const pct = Math.max(0, Math.min(100, (Number(m.confirmed_units || 0) / Math.max(1, minPay)) * 100));
+  const statusChip = Number(r.hashrate_15m) > 0
+    ? '<span class="ks-chip ok">Mining</span>'
+    : (Number(m.shares_accepted) === 0 ? '<span class="ks-chip warn">Waiting for first share</span>' : '<span class="ks-chip">Idle</span>');
   const html =
-    '<div class="ks-entity me-id">' + '<span class="ks-hp ks-hp-lg">' + KS.hashprint(addr, 56, "Your miner") + '</span><div><div class="ks-eyebrow">Your miner</div><div class="mono">' + esc(shortHex(addr)) + '</div><div class="ks-hint" style="margin-top:2px">This picture is drawn from your address. Look for it in the blocks and payouts below.</div></div></div>' +
+    '<div class="ks-entity me-id">' + '<span class="ks-hp ks-hp-lg">' + KS.hashprint(addr, 56, "Your miner") + '</span><div><div class="ks-row"><span class="ks-eyebrow">Your miner</span>' + statusChip + '</div><div class="mono">' + esc(shortHex(addr)) + '</div><div class="ks-hint" style="margin-top:2px">This picture is drawn from your address. Look for it in the blocks and payouts below.</div></div></div>' +
     '<div class="ks-strip' + (quiet ? '' : ' ks-rise') + '">' +
     '<div><div class="k">Your hashrate, 15 min</div><div class="v">' + fmtHash(r.hashrate_15m) + '</div></div>' +
-    '<div><div class="k">Confirmed, unpaid</div><div class="v">' + fmtKi(m.confirmed_units) + gain + '</div><div class="s">paid out from ' + (lastStats ? kiShort(lastStats.min_payout_units) : "1 Ki") + '</div></div>' +
+    '<div><div class="k">Confirmed, unpaid</div><div class="v">' + fmtKi(m.confirmed_units) + gain + '</div><div class="s">' + (Number(m.confirmed_units || 0) / UNITS).toFixed(2) + ' / ' + kiShort(minPay) + ' to payout</div><div style="margin-top:6px;height:6px;border-radius:99px;background:var(--border);overflow:hidden"><div style="height:100%;width:' + pct.toFixed(1) + '%;background:var(--accent)"></div></div></div>' +
     '<div><div class="k">Total paid</div><div class="v">' + fmtKi(m.paid_units) + '</div></div>' +
-    '<div><div class="k">Shares accepted</div><div class="v">' + Number(m.shares_accepted).toLocaleString() + '</div><div class="s">' + m.shares_stale + ' stale, ' + m.shares_invalid + ' invalid</div></div>' +
+    '<div><div class="k">Shares accepted</div><div class="v">' + Number(m.shares_accepted).toLocaleString() + '</div><details style="margin-top:4px"><summary class="ks-subtle" style="cursor:pointer;font-size:var(--text-xs)">Share quality</summary><div class="s" style="margin-top:2px">' + m.shares_stale + ' stale, ' + m.shares_invalid + ' invalid</div></details></div>' +
     '</div>';
   out.innerHTML = html;
 }
 
 $("start-addr").addEventListener("input", () => {
+  const cleaned = $("start-addr").value.trim().replace(/^0[xX]/, "").toLowerCase();
+  if (cleaned !== $("start-addr").value) $("start-addr").value = cleaned;
   renderCmd();
-  const v = $("start-addr").value.trim().toLowerCase();
-  if (isAddr(v)) { $("addr-input").value = v; try { localStorage.setItem("kind-pool-addr", v); } catch (_) {} }
+  if (isAddr(cleaned) && !/^0+$/.test(cleaned)) {
+    $("addr-input").value = cleaned;
+    try { localStorage.setItem("kind-pool-addr", cleaned); } catch (_) {}
+    if ($("miner-out").dataset.addr !== cleaned) lookup(cleaned);
+  }
 });
 document.querySelectorAll('[data-miner]').forEach(b => b.addEventListener("click", () => {
   miner = b.dataset.miner;
