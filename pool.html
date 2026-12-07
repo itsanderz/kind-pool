@@ -3,14 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Kindelia mining pool: PPLNS payouts, live hashrate, blocks and payouts.">
-<title>Kind Pool</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23111d4d'/%3E%3Ctext x='16' y='21' font-family='Arial' font-weight='800' font-size='14' fill='%233ef7d7' text-anchor='middle'%3EKi%3C/text%3E%3C/svg%3E">
+<meta name="description" content="Kind Pool: steady Ki from every block the pool finds. PPLNS, 1% fee, no sign-up, payouts you can verify on the explorer.">
+<title>Kind Pool: steady Ki from every block</title>
+<!--ks-brand-head:kind-pool-->
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#111d4d">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kind Pool">
+<meta property="og:title" content="Kind Pool">
+<meta property="og:description" content="PPLNS mining pool for Kindelia with exact-integer payouts.">
+<meta property="og:url" content="https://kindeliapool.com/">
+<meta property="og:image" content="https://kindeliapool.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Kind Pool: PPLNS mining pool for Kindelia with exact-integer payouts.">
+<meta name="twitter:card" content="summary_large_image">
+<!--/ks-brand-head-->
 <script id="ks-theme-boot">
 (function(){try{var t=localStorage.getItem("kind-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();
 </script>
 <style id="ks-ui">
-/* Kind design tokens v2 (minimal maximalist) — Ki Wallet, dashboard, explorer, pool, guides.
+/* Kind design tokens v2 (minimal maximalist): Ki Wallet, dashboard, explorer, pool, guides.
    Scales are 12 OKLCH steps (1-2 backgrounds, 3-5 component fills, 6-8 borders,
    9-10 solids, 11-12 text). Use the semantic tokens in product code; reach for the
    raw scales only when building a new semantic token. Every text token clears
@@ -415,7 +431,7 @@ code, kbd, pre, .mono { font-family: var(--font-mono); }
 .ks-tabs > a, .ks-tabs > button { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 14px; border: 0; border-radius: var(--radius-full);
   background: transparent; color: var(--text-muted); font: inherit; font-size: var(--text-sm); font-weight: var(--weight-medium); cursor: pointer; white-space: nowrap; }
 .ks-tabs > a:hover, .ks-tabs > button:hover { color: var(--text); text-decoration: none; }
-.ks-tabs > [aria-selected="true"], .ks-tabs > [aria-current="page"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--border); }
+.ks-tabs > [aria-selected="true"], .ks-tabs > [aria-pressed="true"], .ks-tabs > [aria-current="page"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--border); }
 .ks-tabs .count { font-size: var(--text-xs); color: var(--text-subtle); font-variant-numeric: tabular-nums; }
 
 /* ---------- code ---------- */
@@ -487,27 +503,339 @@ h1 code, h2 code, h3 code { background: none !important; border: 0 !important; p
 .pool-connect > *, .calc > *, .ks-cols > * { min-width: 0; }
 .ks-field-sub, .ks-lede { overflow-wrap: anywhere; }
 @media (max-width: 760px) { .ks-strip .v { font-size: 22px; } .ks-search kbd { display: none; } }
+
+/* ======================================================================
+   Persuasion and feel layer (v3). Honest by rule: no invented numbers,
+   no hype words, no countdowns. Every pattern earns attention with a fact.
+   ====================================================================== */
+
+/* motion: press, lift, rise */
+.ks-btn { transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), transform 90ms var(--ease), box-shadow var(--dur) var(--ease); }
+.ks-btn:active { transform: scale(.98); }
+.ks-btn.primary:hover, .ks-btn.spark:hover { box-shadow: 0 6px 20px -8px color-mix(in oklab, var(--accent) 60%, transparent); }
+.ks-btn.spark { background: var(--spark); border-color: var(--spark); color: var(--on-spark); font-weight: var(--weight-bold); }
+.ks-btn.spark:hover { background: #7ffae4; border-color: #7ffae4; color: var(--on-spark); }
+.ks-btn .arrow { transition: transform var(--dur) var(--ease); }
+.ks-btn:hover .arrow { transform: translateX(3px); }
+.ks-lift { transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease), border-color var(--dur) var(--ease); }
+.ks-lift:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); border-color: var(--border-strong); text-decoration: none; }
+@keyframes ks-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.ks-rise { animation: ks-rise 220ms var(--ease) both; }
+@keyframes ks-flash { from { background: color-mix(in oklab, var(--spark) 22%, transparent); } to { background: transparent; } }
+.ks-table tr.is-new td { animation: ks-flash 1.6s var(--ease) both; }
+.ks-btn.is-done svg.check { display: inline-block; }
+.ks-btn svg.check { display: none; }
+@media (prefers-reduced-motion: reduce) { .ks-rise, .ks-table tr.is-new td { animation: none; } .ks-btn:active, .ks-lift:hover { transform: none; } }
+
+/* value-first hero: headline + promise + action, beside the loud field */
+.ks-split { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 40px; align-items: center; }
+@media (max-width: 960px) { .ks-split { grid-template-columns: 1fr; gap: 28px; } }
+.ks-headline { font-size: clamp(40px, 5.6vw, 72px); font-weight: var(--weight-display); letter-spacing: var(--tracking-display); line-height: .98; margin-top: 14px; text-wrap: balance; }
+.ks-headline em { font-style: normal; color: var(--accent-text); }
+.ks-cta-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 28px; }
+.ks-cta-note { font-size: var(--text-xs); color: var(--text-subtle); width: 100%; margin-top: 2px; }
+
+/* proof row: factual trust chips */
+.ks-proof { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 28px; padding: 0; list-style: none; }
+.ks-proof li { display: inline-flex; align-items: center; gap: 7px; font-size: var(--text-sm); color: var(--text-muted); font-weight: var(--weight-medium); }
+.ks-proof svg { width: 16px; height: 16px; color: var(--success-text); flex: none; }
+
+/* live recency line */
+.ks-recency { display: inline-flex; align-items: center; gap: 8px; font-size: var(--text-sm); color: var(--on-field-muted); font-variant-numeric: tabular-nums; }
+.ks-recency strong { color: var(--on-field); font-weight: var(--weight-semibold); }
+
+/* steps with goal-gradient progress */
+.ks-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-bottom: 24px; position: relative; }
+.ks-steps::before { content: ""; position: absolute; left: 0; right: 0; top: 15px; height: 2px; background: var(--border); }
+.ks-steps .bar { position: absolute; left: 0; top: 15px; height: 2px; width: var(--p, 0%); background: var(--accent); transition: width 400ms var(--ease); }
+.ks-step { position: relative; display: grid; gap: 8px; justify-items: start; padding-right: 12px; }
+.ks-step .dot { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 2px solid var(--border-strong);
+  font-family: var(--font-mono); font-size: var(--text-xs); font-weight: var(--weight-bold); color: var(--text-muted); transition: all var(--dur) var(--ease); }
+.ks-step .dot svg { width: 16px; height: 16px; display: none; }
+.ks-step .t { font-weight: var(--weight-semibold); font-size: var(--text-sm); }
+.ks-step .d { font-size: var(--text-xs); color: var(--text-subtle); }
+.ks-step.is-current .dot { border-color: var(--accent); color: var(--accent-text); box-shadow: 0 0 0 4px var(--accent-soft); }
+.ks-step.is-done .dot { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.ks-step.is-done .dot span { display: none; } .ks-step.is-done .dot svg { display: block; }
+@media (max-width: 560px) { .ks-step .d { display: none; } }
+
+/* compare bars (anchoring by real measured ratios) */
+.ks-compare { display: grid; gap: 10px; margin-top: 24px; }
+.ks-compare .r { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; gap: 12px; align-items: center; font-size: var(--text-sm); }
+.ks-compare .track { display: block; height: 8px; border-radius: 4px; background: rgb(255 255 255 / .1); overflow: hidden; }
+.ks-compare .fill { display: block; height: 100%; border-radius: 4px; background: var(--spark); width: var(--w, 0%); min-width: 3px; transition: width 500ms var(--ease); }
+.ks-compare .lbl { color: var(--on-field-muted); }
+.ks-compare .val { font-variant-numeric: tabular-nums; color: var(--on-field); font-weight: var(--weight-semibold); }
+
+/* link cards */
+.ks-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px; }
+.ks-card { display: block; padding: 20px; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--surface); color: var(--text); }
+.ks-card .ks-eyebrow { margin-bottom: 10px; }
+.ks-card h3 { font-size: var(--text-md); margin-bottom: 6px; }
+.ks-card p { color: var(--text-muted); font-size: var(--text-sm); }
+.ks-card .go { margin-top: 14px; font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--accent-text); }
+
+/* faq */
+.ks-faq details { border-bottom: 1px solid var(--border); }
+.ks-faq summary { cursor: pointer; list-style: none; padding: 18px 0; font-weight: var(--weight-semibold); display: flex; justify-content: space-between; gap: 12px; }
+.ks-faq summary::-webkit-details-marker { display: none; }
+.ks-faq summary::after { content: "+"; font-family: var(--font-mono); color: var(--text-subtle); transition: transform var(--dur) var(--ease); }
+.ks-faq details[open] summary::after { transform: rotate(45deg); }
+.ks-faq details p { padding: 0 0 18px; color: var(--text-muted); max-width: 70ch; }
+
+/* ======================================================================
+   Signature language (v4): the band, the ribbon, the hashprint.
+   - Band: the one loud moment goes full-bleed. Deep field, dot grid, spark.
+   - Ribbon: the chain's one-second heartbeat, drawn as a strip of block tiles.
+   - Hashprint: every hash gets a stable 5x5 glyph so blocks and addresses
+     become recognisable at a glance. Same input, same picture, everywhere.
+   ====================================================================== */
+
+/* band */
+.ks-band { position: relative; isolation: isolate; overflow: hidden; background: var(--field); color: var(--on-field);
+  border-bottom: 1px solid var(--field-border); }
+.ks-band::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image: radial-gradient(var(--field-line) 1.3px, transparent 1.4px); background-size: 22px 22px;
+  mask-image: radial-gradient(90% 120% at 85% 10%, #000 10%, transparent 75%); -webkit-mask-image: radial-gradient(90% 120% at 85% 10%, #000 10%, transparent 75%); }
+.ks-band::after { content: ""; position: absolute; z-index: -1; right: -10%; top: -40%; width: 60%; aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--spark) 16%, transparent), transparent 70%); }
+.ks-band .ks-hero { padding: 72px 0 56px; }
+@media (max-width: 760px) { .ks-band .ks-hero { padding: 40px 0 32px; } }
+.ks-band .ks-eyebrow { color: var(--on-field-muted); }
+.ks-band .ks-headline, .ks-band .ks-display { color: var(--on-field); }
+.ks-headline em, .ks-display em { font-style: normal; }
+.ks-band .ks-headline em, .ks-band .ks-display em { color: var(--on-field); }
+/* the spark dot: the headline's full stop is the dot of the Ki mark. One loud moment, then the CTA. */
+.ks-dot { color: var(--spark-text); }
+.ks-band .ks-dot { color: var(--spark); }
+.ks-band .ks-lede { color: var(--on-field-muted); }
+.ks-band .ks-cta-note { color: var(--on-field-muted); }
+.ks-band .ks-proof li { color: var(--on-field-muted); }
+.ks-band .ks-proof svg { color: var(--spark); }
+.ks-band a:not(.ks-btn):not(.kb-built):not(.ks-ribbon-tile) { color: var(--on-field); text-decoration: underline; text-decoration-color: var(--field-line); text-underline-offset: 3px; }
+.ks-band a:not(.ks-btn):not(.kb-built):not(.ks-ribbon-tile):hover { text-decoration-color: var(--on-field); }
+/* endorsement in the hero, as the brand guide asks for landing pages */
+.ks-band .kb-built { background: rgb(255 255 255 / .06); border-color: var(--field-line); color: var(--on-field-muted); margin-bottom: 20px; }
+.ks-band .kb-built:hover { border-color: rgb(255 255 255 / .4); }
+.ks-band .kb-built b, .ks-band .kb-built .kb-kindelia { color: var(--on-field); }
+.ks-band code { background: rgb(255 255 255 / .08); border: 1px solid var(--field-line); border-radius: 5px; padding: 0 4px; color: var(--on-field); }
+.ks-band .ks-btn { background: transparent; color: var(--on-field); border-color: rgb(255 255 255 / .35); }
+.ks-band .ks-btn:hover { background: rgb(255 255 255 / .1); }
+.ks-band .ks-btn.primary { background: var(--spark); border-color: var(--spark); color: var(--on-spark); font-weight: var(--weight-bold); }
+.ks-band .ks-btn.primary:hover { background: #7ffae4; border-color: #7ffae4; box-shadow: 0 8px 28px -10px var(--spark); }
+.ks-band .ks-field { background: rgb(255 255 255 / .045); border-color: var(--field-line); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.ks-band .ks-field::before, .ks-band .ks-field::after { display: none; }
+.ks-band .ks-note.warn { background: rgb(247 163 7 / .12); border-color: rgb(247 163 7 / .45); color: #ffd79a; }
+.ks-band .ks-note.warn strong { color: #ffe9c7; }
+.ks-band .ks-search { background: rgb(255 255 255 / .06); border-color: var(--field-line); }
+.ks-band .ks-search input { color: var(--on-field); }
+.ks-band .ks-search input::placeholder, .ks-band .ks-search svg { color: var(--on-field-muted); }
+.ks-band .ks-search:focus-within { border-color: var(--spark); box-shadow: 0 0 0 4px color-mix(in oklab, var(--spark) 22%, transparent); }
+.ks-band .ks-search .ks-btn.primary { height: 36px; }
+.ks-band .ks-strip { border-color: var(--field-line); }
+.ks-band .ks-strip > div + div { border-color: var(--field-line); }
+.ks-band .ks-strip .k, .ks-band .ks-strip .s { color: var(--on-field-muted); }
+.ks-band .ks-chip { background: rgb(255 255 255 / .08); border-color: var(--field-line); color: var(--on-field); }
+.ks-band .ks-chip.ok::before { background: var(--spark); }
+.ks-band .ks-chip.warn::before { background: var(--amber-9); }
+.ks-band .ks-chip.bad::before { background: #ff8a80; }
+.ks-band + .ks-wrap .ks-section:first-child, .ks-band + .ks-wrap > .ks-section:first-of-type { margin-top: 64px; }
+
+/* ribbon: last N blocks, newest on the left, slides one tile per new block */
+.ks-ribbon { position: relative; margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--field-line); }
+.ks-ribbon-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; font-size: var(--text-xs); color: var(--on-field-muted); }
+.ks-ribbon-head strong { color: var(--on-field); font-weight: var(--weight-semibold); }
+.ks-ribbon-track { display: flex; gap: 8px; overflow: hidden; mask-image: linear-gradient(90deg, #000 70%, transparent); -webkit-mask-image: linear-gradient(90deg, #000 70%, transparent); }
+.ks-ribbon-tile { flex: none; display: grid; justify-items: center; gap: 6px; color: var(--on-field-muted); font-size: 10px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-decoration: none; }
+.ks-band .ks-ribbon-tile, .ks-field .ks-ribbon-tile { color: var(--on-field-muted); }
+.ks-ribbon-tile:hover, .ks-band .ks-ribbon-tile:hover { color: var(--on-field); text-decoration: none; }
+.ks-band > .ks-wrap > .ks-ribbon:last-child { margin-bottom: 36px; }
+.ks-ribbon-tile svg { display: block; border-radius: 23.4%; box-shadow: 0 0 0 1px rgb(255 255 255 / .2); transition: transform var(--dur) var(--ease); }
+.ks-ribbon-tile:hover svg { transform: translateY(-2px); }
+.ks-ribbon-tile.is-new { animation: ks-tile-in 520ms var(--ease) both; }
+.ks-ribbon-tile.is-new svg { box-shadow: 0 0 0 2px var(--spark), 0 0 22px -4px var(--spark); }
+.ks-ribbon-tile.pending { opacity: .62; }
+@keyframes ks-tile-in { from { opacity: 0; transform: translateX(-24px) scale(.85); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ks-ribbon-tile.is-new { animation: none; } }
+
+/* hashprint inline use */
+.ks-hp { display: inline-flex; align-items: center; gap: 8px; vertical-align: middle; }
+.ks-hp svg { flex: none; display: block; }
+.ks-band .ks-hp svg, .ks-field .ks-hp svg, [data-theme="dark"] .ks-hp svg { border-radius: 23.4%; box-shadow: 0 0 0 1px rgb(255 255 255 / .2); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ks-hp svg { border-radius: 23.4%; box-shadow: 0 0 0 1px rgb(255 255 255 / .2); } }
+.ks-hp-lg svg { border-radius: 23.4%; box-shadow: 0 12px 40px -16px rgb(17 29 77 / .55); }
+.ks-band .ks-hp-lg svg, .ks-field .ks-hp-lg svg { box-shadow: 0 0 0 1px rgb(255 255 255 / .2), 0 12px 40px -16px rgb(0 0 0 / .6); }
+.ks-entity { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+
+/* editorial section numerals */
+.ks-section-head { grid-template-columns: 96px minmax(0, 1fr) auto; }
+.ks-index { font-family: var(--font-sans); font-size: 64px; line-height: .8; font-weight: var(--weight-display); letter-spacing: -0.06em;
+  color: transparent; -webkit-text-stroke: 1.2px var(--border-strong); padding-bottom: 0; align-self: end; }
+@media (max-width: 760px) { .ks-section-head { grid-template-columns: 56px minmax(0, 1fr); } .ks-index { font-size: 40px; } }
+
+/* ======================================================================
+   Data layer (v5), after OpenRouter: the data is the marketing.
+   - Command bar: one search for the whole suite, opened with Ctrl K or ⌘K.
+   - Section rail: sticky jump links for long pages.
+   - Board: a ranked list. Rank, Ki tile, mono name, mono value, share bar.
+   - Freshness line: says exactly how new the numbers are.
+   - Method note: how a number is measured, one click away.
+   - CTA band: the closing ask, on the field.
+   ====================================================================== */
+
+/* command bar trigger (inserted into .ks-top-end by kind-suite.js) */
+.ks-kbtn { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 8px 0 12px; border: 1px solid var(--border); border-radius: var(--radius-full);
+  background: var(--surface); color: var(--text-subtle); font: inherit; font-size: var(--text-sm); cursor: pointer; transition: border-color var(--dur) var(--ease), color var(--dur) var(--ease); }
+.ks-kbtn:hover { border-color: var(--border-strong); color: var(--text); }
+.ks-kbtn svg { width: 15px; height: 15px; }
+.ks-kbtn kbd, .ks-kbar kbd { font-family: var(--font-mono); font-size: 11px; border: 1px solid var(--border); border-radius: 5px; padding: 1px 6px; color: var(--text-subtle); background: var(--bg); }
+@media (max-width: 900px) { .ks-kbtn .t, .ks-kbtn kbd { display: none; } .ks-kbtn { padding: 0 9px; } }
+
+/* command bar */
+.ks-kbar { position: fixed; inset: 0; z-index: 80; display: none; place-items: start center; padding: 12vh 16px 16px; background: rgb(9 14 38 / .55); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.ks-kbar.open { display: grid; animation: ks-fade 160ms var(--ease); }
+.ks-kbar-box { width: min(640px, 100%); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); overflow: hidden;
+  box-shadow: 0 30px 80px -20px rgb(9 14 38 / .55); }
+.ks-kbar-in { display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid var(--border); }
+.ks-kbar-in svg { width: 18px; height: 18px; color: var(--text-subtle); flex: none; }
+.ks-kbar-in input { flex: 1; min-width: 0; height: 56px; border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; font-size: var(--text-md); }
+.ks-kbar-list { max-height: min(56vh, 460px); overflow-y: auto; padding: 8px; margin: 0; list-style: none; }
+.ks-kbar-group { padding: 10px 10px 6px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-subtle); font-weight: var(--weight-semibold); }
+.ks-kbar-item a { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: var(--radius); color: var(--text); text-decoration: none; }
+.ks-kbar-item a .s { margin-left: auto; font-size: var(--text-xs); color: var(--text-subtle); white-space: nowrap; }
+.ks-kbar-item a .ic { width: 22px; height: 22px; flex: none; display: grid; place-items: center; border-radius: 6px; background: var(--surface-sunken); color: var(--text-muted); font-family: var(--font-mono); font-size: 11px; }
+.ks-kbar-item a .ic svg { display: block; }
+.ks-kbar-item a .mono { font-family: var(--font-mono); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.ks-kbar-item.on a { background: var(--hover); }
+.ks-kbar-foot { display: flex; gap: 16px; padding: 10px 16px; border-top: 1px solid var(--border); font-size: var(--text-xs); color: var(--text-subtle); }
+.ks-kbar-empty { padding: 24px 12px; text-align: center; color: var(--text-subtle); font-size: var(--text-sm); }
+@keyframes ks-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* section rail */
+.ks-rail { position: sticky; top: 60px; z-index: 20; border-bottom: 1px solid var(--border);
+  background: color-mix(in oklab, var(--bg) 86%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.ks-rail .ks-wrap { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; padding-top: 8px; padding-bottom: 8px; }
+.ks-rail .ks-wrap::-webkit-scrollbar { display: none; }
+.ks-rail a { flex: none; display: inline-flex; align-items: baseline; gap: 8px; padding: 6px 12px; border-radius: var(--radius-full); font-size: var(--text-sm); color: var(--text-muted); white-space: nowrap; text-decoration: none; }
+.ks-rail a .n { font-family: var(--font-mono); font-size: 11px; color: var(--text-subtle); }
+.ks-rail a:hover { color: var(--text); background: var(--hover); }
+.ks-rail a.is-on { color: var(--text); background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); }
+.ks-section, [id] { scroll-margin-top: 124px; }
+
+/* board: ranked list */
+.ks-board { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--surface); overflow: hidden; }
+.ks-board-head, .ks-board-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) repeat(var(--cols, 2), minmax(84px, 140px)); align-items: center; gap: 16px; padding: 0 20px; }
+.ks-board-head { height: 36px; border-bottom: 1px solid var(--border); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-subtle); font-weight: var(--weight-semibold); }
+.ks-board-head > :nth-child(n+3) { text-align: right; }
+.ks-board-row { position: relative; min-height: 56px; padding-top: 8px; padding-bottom: 8px; }
+.ks-board-row + .ks-board-row { border-top: 1px solid var(--border); }
+.ks-board-row:hover { background: var(--hover); }
+.ks-board-row .rk { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--text-subtle); font-variant-numeric: tabular-nums; }
+.ks-board-row:nth-child(-n+4) .rk { color: var(--text); font-weight: var(--weight-semibold); }
+.ks-board-row .who { display: flex; align-items: center; gap: 12px; min-width: 0; color: var(--text); text-decoration: none; }
+.ks-board-row .who svg { flex: none; }
+.ks-board-row .who > span { min-width: 0; display: grid; }
+.ks-board-row .name { font-family: var(--font-mono); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ks-board-row .by { font-size: var(--text-xs); color: var(--text-subtle); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ks-board-row .val { text-align: right; font-family: var(--font-mono); font-size: 14px; font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ks-board-row .val small { display: block; font-family: var(--font-sans); font-size: var(--text-xs); color: var(--text-subtle); font-weight: var(--weight-normal); }
+.ks-board-row .bar { position: absolute; left: 0; bottom: 0; height: 2px; width: var(--w, 0%); background: var(--accent); transition: width 600ms var(--ease); }
+.ks-board-row.is-me { background: var(--accent-soft); }
+.ks-board-row.is-me .by { color: var(--accent-text); font-weight: var(--weight-semibold); }
+.ks-board-row.muted .name, .ks-board-row.muted .val { color: var(--text-subtle); }
+.ks-board-more { display: flex; justify-content: center; padding: 10px; border-top: 1px solid var(--border); }
+@media (max-width: 640px) {
+  .ks-board-head, .ks-board-row { grid-template-columns: 28px minmax(0, 1fr) minmax(76px, auto); gap: 10px; padding-left: 14px; padding-right: 14px; }
+  .ks-board-head > :nth-child(n+4), .ks-board-row > .val:nth-of-type(n+2) { display: none; }
+}
+
+/* freshness + method */
+.ks-fresh { display: inline-block; font-size: var(--text-xs); color: var(--text-subtle); font-variant-numeric: tabular-nums; }
+.ks-fresh .ks-live { margin-right: 6px; vertical-align: middle; }
+.ks-board-row.plain .name { font-family: var(--font-sans); font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+.ks-fresh b { color: var(--text-muted); font-weight: var(--weight-semibold); }
+.ks-board-foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 12px; }
+.ks-method summary { cursor: pointer; list-style: none; font-size: var(--text-xs); color: var(--text-subtle); text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
+.ks-method summary::-webkit-details-marker { display: none; }
+.ks-method summary:hover { color: var(--text); }
+.ks-method p { margin-top: 8px; max-width: 72ch; font-size: var(--text-sm); color: var(--text-muted); }
+
+/* closing CTA band */
+.ks-cta-band { margin-top: 112px; }
+.ks-cta-band .ks-wrap { display: flex; align-items: center; justify-content: space-between; gap: 24px 48px; flex-wrap: wrap; padding-top: 64px; padding-bottom: 64px; }
+.ks-cta-band h2 { font-size: clamp(32px, 4vw, 52px); font-weight: var(--weight-display); letter-spacing: var(--tracking-display); line-height: 1; color: var(--on-field); max-width: 18ch; }
+.ks-cta-band p { margin-top: 12px; color: var(--on-field-muted); max-width: 52ch; }
+.ks-cta-band .ks-cta-row { margin-top: 0; }
+.ks-cta-band + .kb-foot, .ks-main:has(> .ks-cta-band:last-child) + .kb-foot { border-top: 0; }
+@media (max-width: 560px) { .ks-top-end > .ks-chip ~ .ks-chip, .ks-top-end > .ks-subtle { display: none !important; } }
+
+/* Kind brand layer v1: product lockup, "Built for Kindelia" badge, community links, footer.
+   Needs kind-tokens.css (it only uses semantic tokens). Prefix: kb-. */
+.kb-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none;
+  font-weight: var(--weight-semibold); font-size: var(--text-md); letter-spacing: -0.015em; }
+.kb-brand:hover { text-decoration: none; }
+.kb-mark { display: block; flex: none; width: 26px; height: 26px; border-radius: 7px; }
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .kb-mark { box-shadow: 0 0 0 1px var(--field-line); } }
+:root[data-theme="dark"] .kb-mark { box-shadow: 0 0 0 1px var(--field-line); }
+
+.kb-built { display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 12px 0 10px;
+  border: 1px solid var(--border); border-radius: var(--radius-full); background: var(--surface);
+  color: var(--text-muted); font-size: var(--text-xs); font-weight: var(--weight-medium); line-height: 1;
+  text-decoration: none; white-space: nowrap; transition: border-color var(--dur) var(--ease); }
+.kb-built:hover { border-color: var(--border-strong); text-decoration: none; }
+.kb-built:focus-visible, .kb-socials a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.kb-built b { color: var(--text); font-weight: var(--weight-semibold); }
+.kb-kindelia { display: block; height: 12px; width: auto; color: var(--text); }
+
+.kb-socials { display: flex; align-items: center; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.kb-socials a { display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--radius-full);
+  color: var(--text-muted); transition: background var(--dur) var(--ease), color var(--dur) var(--ease); }
+.kb-socials a:hover { background: var(--hover); color: var(--text); }
+.kb-socials svg { display: block; width: 16px; height: 16px; }
+
+.kb-foot { border-top: 1px solid var(--border); padding: 28px 0 36px; color: var(--text-subtle); font-size: var(--text-sm); }
+.kb-foot-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.kb-foot-row .kb-socials { margin-left: auto; }
+.kb-foot-note { margin: 14px 0 0; max-width: 72ch; line-height: var(--leading); }
+.kb-foot-note a { color: var(--text-muted); }
+@media (max-width: 560px) { .kb-foot-row .kb-socials { margin-left: -8px; width: 100%; } }
 </style>
 <style>
-.pool-connect { margin-top: 28px; display: grid; gap: 10px; }
+.hero-field .ks-field-num { font-size: clamp(56px, 7vw, 88px); }
+.hero-field .ks-field-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.hero-field .ks-field-stats > div:nth-child(3) { border-left: 0; padding-left: 0; }
+.hero-field .ks-field-stats > div:nth-child(n+3) { border-top: 1px solid var(--field-line); margin-top: 16px; }
+.start > * { min-width: 0; }
+#last-block-line { display: flex; }
+.me-id { margin-bottom: 16px; }
+.ks-band .hero-field .ks-field-num { color: var(--on-field); }
+.start { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px; align-items: start; }
+@media (max-width: 900px) { .start { grid-template-columns: 1fr; } }
 .miner-result { margin-top: 20px; }
 .miner-result .ks-strip { border-top: 0; }
+.addr-ok { display: none; color: var(--success-text); }
+.addr-ok svg { width: 18px; height: 18px; }
+.ks-search.is-valid { border-color: var(--success-border); }
+.ks-search.is-valid .addr-ok { display: inline-flex; }
 </style>
 </head>
 <body>
 <a class="ks-skip" href="#main">Skip to content</a>
 <header class="ks-top">
   <div class="ks-top-in">
-    <a class="ks-brand" href="./"><span class="ks-mark" aria-hidden="true">Ki</span><span id="pool-name">Kind Pool</span></a>
+    <a class="ks-brand" href="./"><!--ks-mark--><svg class="kb-mark" width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><g><rect width="64" height="64" rx="15" fill="#111d4d"/><path d="M16.18 46.55H22.19V38.54L26.04 34.07L34.26 46.55H41.2L30 30.03L40.9 17.45H33.7L26.51 25.85C25.06 27.59 23.62 29.3 22.19 31.02V17.45H16.18ZM43.26 46.55H49.02V25.93H43.26Z" fill="#ffffff"/><circle cx="46.14" cy="20.88" r="3.43" fill="#3ef7d7"/></g></svg><!--/ks-mark--><span id="pool-name">Kind Pool</span></a>
     <nav class="ks-suite" aria-label="Kind suite">
       <a aria-current="page" href="https://kindeliapool.com">Pool</a>
       <a href="https://kindeliascan.com">Explorer</a>
+      <a href="https://kindeliascan.com/wallet/">Wallet</a>
+      <a href="https://kindeliascan.com/app/">Apps</a>
       <a href="https://minekindelia.com">Mine</a>
       <a href="https://kindelia.wiki">Wiki</a>
     </nav>
     <div class="ks-top-end">
       <span class="ks-chip warn">testnet only</span>
       <span id="meta-line" class="ks-subtle num" style="font-size:var(--text-xs)">height -</span>
+      <a class="ks-btn sm primary" href="#start">Start mining</a>
       <button id="theme-btn" class="ks-btn ghost icon ks-theme" type="button" data-ks-theme aria-label="Switch light or dark theme">
         <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
         <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -517,42 +845,105 @@ h1 code, h2 code, h3 code { background: none !important; border: 0 !important; p
 </header>
 
 <main id="main" class="ks-main">
-  <div class="ks-wrap">
-    <section class="ks-hero" aria-labelledby="hero-label">
-      <div class="ks-field">
-        <div class="ks-field-top">
-          <div class="ks-row"><span id="live-dot" class="ks-live idle" aria-hidden="true"></span><span id="hero-label" class="ks-eyebrow">Pool hashrate, 15 min</span></div>
-          <div class="ks-row">
-            <span id="node-pill" class="ks-chip">connecting</span>
-            <span id="payout-pill" class="ks-chip">payouts</span>
+  <section class="ks-band" aria-label="Kind Pool">
+    <div class="ks-wrap">
+      <section class="ks-hero ks-split" aria-labelledby="hero-title">
+        <div>
+          <!--ks-built--><a class="kb-built" href="https://kindelia.org" target="_blank" rel="noopener"><svg class="kb-kindelia" viewBox="0 0 335 327" aria-hidden="true" fill="currentColor"><path d="M286.763 280.286C285.925 280.286 285.122 279.953 284.53 279.36C283.938 278.768 283.605 277.964 283.605 277.126V143.302C283.605 142.464 283.273 141.661 282.68 141.068C282.088 140.476 281.285 140.143 280.448 140.143H193.451C192.613 140.143 191.81 139.81 191.218 139.217C190.626 138.625 190.293 137.821 190.293 136.983V0H143.103V327H190.293V190.017C190.293 189.179 190.626 188.375 191.218 187.782C191.81 187.19 192.613 186.857 193.451 186.857H233.773C234.611 186.857 235.414 187.19 236.006 187.782C236.598 188.375 236.931 189.179 236.931 190.017V303.643C236.931 309.838 239.39 315.779 243.768 320.159C248.146 324.539 254.083 327 260.274 327H331.103C331.94 327 332.743 326.667 333.335 326.075C333.928 325.482 334.26 324.679 334.26 323.841V283.445C334.26 282.607 333.928 281.804 333.335 281.211C332.743 280.619 331.94 280.286 331.103 280.286H286.763Z"/><path d="M283.617 46.7143V3.15936C283.617 2.32145 283.285 1.51785 282.693 0.925355C282.1 0.33286 281.297 0 280.46 0L240.076 0C239.239 0 238.435 0.33286 237.843 0.925355C237.251 1.51785 236.918 2.32145 236.918 3.15936V90.2692C236.918 91.1071 237.251 91.9107 237.843 92.5032C238.435 93.0957 239.239 93.4286 240.076 93.4286H280.448C281.285 93.4286 282.088 93.0957 282.68 92.5032C283.272 91.9107 283.605 91.1071 283.605 90.2692L283.617 46.7143Z"/><path d="M49.7298 186.857V277.127C49.7298 277.964 49.3972 278.768 48.805 279.361C48.2129 279.953 47.4097 280.286 46.5723 280.286H3.65749C2.82007 280.286 2.01695 280.619 1.42481 281.211C0.832663 281.804 0.5 282.607 0.5 283.445L0.5 323.841C0.5 324.679 0.832663 325.482 1.42481 326.075C2.01695 326.667 2.82007 327 3.65749 327H73.0731C79.2642 327 85.2016 324.539 89.5793 320.159C93.9571 315.779 96.4164 309.838 96.4164 303.643V143.302C96.4164 142.465 96.0838 141.661 95.4916 141.068C94.8995 140.476 94.0964 140.143 93.259 140.143H52.8996C52.061 140.143 51.2566 140.476 50.6626 141.068C50.0685 141.66 49.7331 142.463 49.7298 143.302V186.857Z"/></svg><span>Built for <b>Kindelia</b></span></a><!--/ks-built-->
+        <div class="ks-eyebrow">Kindelia mining pool &middot; PPLNS</div>
+          <h1 id="hero-title" class="ks-headline">Steady Ki from every block the pool finds<span class="ks-dot">.</span></h1>
+          <p class="ks-lede">Mining alone at one-second blocks is a lottery. Here every share you submit earns its part of each block, and every payout is a transaction you can check on the explorer.</p>
+          <div class="ks-cta-row">
+            <a class="ks-btn lg primary" href="#start">Start mining in 2 minutes <span class="arrow" aria-hidden="true">&rarr;</span></a>
+            <a class="ks-btn lg" href="#lookup">Check my balance</a>
+            <span class="ks-cta-note">No sign-up and no email. Your payout address is your account. Running on testnet until mainnet launches.</span>
+          </div>
+          <ul class="ks-proof" aria-label="Pool terms">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span id="proof-fee">1% fee</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span id="proof-min">Paid from 1 Ki</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Each signing key used once</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>CPU and GPU miners</li>
+          </ul>
+        </div>
+
+        <div class="ks-field hero-field" aria-labelledby="hero-label">
+          <div class="ks-field-top">
+            <div class="ks-row"><span id="live-dot" class="ks-live idle" aria-hidden="true"></span><span id="hero-label" class="ks-eyebrow">Pool hashrate, 15 min</span></div>
+            <div class="ks-row">
+              <span id="node-pill" class="ks-chip">connecting</span>
+              <span id="payout-pill" class="ks-chip">payouts</span>
+            </div>
+          </div>
+          <div id="st-hash" class="ks-field-num" aria-live="polite">0<span class="unit">H/s</span></div>
+          <div class="ks-field-sub"><span id="st-hash-sub">1 min 0 H/s, 1 h 0 H/s</span></div>
+          <div class="ks-recency" style="margin-top:8px" id="last-block-line">Waiting for the first block</div>
+          <div class="ks-field-stats">
+            <div><div class="k">Miners hashing now</div><div id="st-workers" class="v">0</div><div id="st-miners" class="s">0 addresses</div></div>
+            <div><div class="k">Blocks found</div><div id="st-blocks" class="v">0</div><div id="st-orphan" class="s">0 pending, 0.0% orphan</div></div>
+            <div><div class="k">Network difficulty</div><div id="st-diff" class="v">0</div><div id="st-reward" class="s">10 Ki per block</div></div>
+            <div><div class="k">Pool fee</div><div id="st-fee" class="v">1.00%</div><div id="st-terms" class="s">PPLNS, min 1 Ki</div></div>
           </div>
         </div>
-        <div id="st-hash" class="ks-field-num" aria-live="polite">0<span class="unit">H/s</span></div>
-        <div id="st-hash-sub" class="ks-field-sub num">1 min 0 H/s, 1 h 0 H/s</div>
-
-        <div class="ks-field-stats">
-          <div><div class="k">Active workers</div><div id="st-workers" class="v">0</div><div id="st-miners" class="s">0 addresses</div></div>
-          <div><div class="k">Blocks found</div><div id="st-blocks" class="v">0</div><div id="st-orphan" class="s">0 pending, 0.0% orphan</div></div>
-          <div><div class="k">Network difficulty</div><div id="st-diff" class="v">0</div><div id="st-reward" class="s">10 Ki per block</div></div>
-          <div><div class="k">Pool fee</div><div id="st-fee" class="v">1.00%</div><div id="st-terms" class="s">PPLNS, min 1 Ki</div></div>
+      </section>
+      <div class="ks-ribbon" id="ribbon" hidden>
+        <div class="ks-ribbon-head"><span><strong>Blocks this pool found</strong>, newest first. Each picture is drawn from the block hash.</span><a href="#blocks">All blocks &rarr;</a></div>
+        <div class="ks-ribbon-track" id="ribbon-track"></div>
+      </div>
+    </div>
+  </section>
+  <nav class="ks-rail" aria-label="On this page"><div class="ks-wrap">
+    <a href="#start"><span class="n">01</span>Start mining</a>
+    <a href="#lookup"><span class="n">02</span>Your miner</a>
+    <a href="#miners"><span class="n">03</span>Top miners</a>
+    <a href="#blocks"><span class="n">04</span>Blocks found</a>
+    <a href="#payouts"><span class="n">05</span>Payouts</a>
+    <a href="#faq"><span class="n">06</span>Questions</a>
+  </div></nav>
+  <div class="ks-wrap">
+    <section id="start" class="ks-section" aria-labelledby="h-start">
+      <div class="ks-section-head">
+        <span class="ks-index">01</span>
+        <h2 id="h-start">Start mining in 2 minutes</h2>
+        <p>Three steps. Paste your address and the command below is ready to run.</p>
+      </div>
+      <div class="ks-steps" id="steps" style="--p:0%">
+        <span class="bar" aria-hidden="true"></span>
+        <div class="ks-step is-current" data-step="1"><span class="dot"><span>1</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="t">Add your address</span><span class="d">From Ki Wallet or <code>kindelia key</code></span></div>
+        <div class="ks-step" data-step="2"><span class="dot"><span>2</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="t">Copy the command</span><span class="d">CPU or NVIDIA GPU</span></div>
+        <div class="ks-step" data-step="3"><span class="dot"><span>3</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="t">Watch your shares</span><span class="d">They appear within a minute</span></div>
+      </div>
+      <div class="start">
+        <div>
+          <label class="ks-label" for="start-addr">Your payout address</label>
+          <div class="ks-search" id="start-search">
+            <input id="start-addr" type="text" placeholder="64 hex characters" maxlength="64" spellcheck="false" autocomplete="off" aria-describedby="start-hint">
+            <span class="addr-ok" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+          </div>
+          <div id="start-hint" class="ks-hint">No address yet? <a href="https://kindeliascan.com/wallet/">Ki Wallet makes one</a> in under a minute.</div>
+          <div class="ks-gap-sm"><span class="ks-label">Miner</span>
+            <div class="ks-tabs" role="tablist" aria-label="Miner type">
+              <button role="tab" id="m-cpu" aria-selected="true" data-miner="cpu" type="button">CPU</button>
+              <button role="tab" id="m-gpu" aria-selected="false" data-miner="gpu" type="button" tabindex="-1">NVIDIA GPU</button>
+            </div>
+          </div>
         </div>
-
-        <div class="pool-connect">
-          <div class="ks-eyebrow">Connect a miner</div>
+        <div>
+          <span class="ks-label">Run this</span>
           <div class="ks-code">
             <pre id="connect-cmd">kind-mine --pool pool.example.com:42010 --addr YOUR_64_HEX_ADDRESS --threads 4</pre>
             <button id="copy-btn" class="ks-btn sm primary" type="button" data-copy="#connect-cmd"><span class="lbl">Copy</span></button>
           </div>
-          <p class="ks-field-sub" style="font-size:var(--text-sm);margin-top:0"><strong>Testnet only:</strong> Kindelia mainnet has not launched yet. Testnet Ki has no monetary value, this chain resets at mainnet genesis, and you should use a throwaway testnet address. Download prebuilt Windows, Linux, and macOS binaries from <a href="https://github.com/itsanderz/kind-pool/releases/latest">GitHub Releases</a> (multi-GPU NVIDIA: <code>kind-mine-cuda --devices all --diff-hint 28</code>), read the <a href="https://github.com/itsanderz/kind-pool/blob/main/PROTOCOL.md">UDP protocol spec</a>, or <a href="https://minekindelia.com#setup">generate a full setup</a>.</p>
+          <p id="cmd-hint" class="ks-hint">Get the prebuilt binary from GitHub Releases.</p>
+          <p class="ks-note warn" style="margin-top:14px"><strong>Testnet only:</strong> Kindelia mainnet has not launched yet. Testnet Ki has no monetary value, this chain resets at mainnet genesis, and you should use a throwaway testnet address. Download prebuilt Windows, Linux, and macOS binaries from <a href="https://github.com/itsanderz/kind-pool/releases/latest">GitHub Releases</a> (multi-GPU NVIDIA: <code>kind-mine-cuda --devices all --diff-hint 28</code>), read the <a href="https://github.com/itsanderz/kind-pool/blob/main/PROTOCOL.md">UDP protocol spec</a>, or <a href="https://minekindelia.com#setup">generate a full setup</a>.</p>
         </div>
       </div>
     </section>
 
-    <section class="ks-section" aria-labelledby="h-lookup">
+    <section id="lookup" class="ks-section" aria-labelledby="h-lookup">
       <div class="ks-section-head">
-        <span class="ks-index">01</span>
+        <span class="ks-index">02</span>
         <h2 id="h-lookup">Your miner</h2>
-        <p>Paste your payout address to see your hashrate, unpaid balance and share counts.</p>
+        <p>See your hashrate, unpaid balance and share counts. This page refreshes every 5 seconds.</p>
       </div>
       <form id="lookup-form" class="ks-search lg" role="search" novalidate>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -560,36 +951,90 @@ h1 code, h2 code, h3 code { background: none !important; border: 0 !important; p
         <input id="addr-input" type="text" placeholder="64-character hex address" maxlength="64" spellcheck="false" autocomplete="off" aria-describedby="addr-hint">
         <button class="ks-btn primary" type="submit">Look up</button>
       </form>
-      <div id="addr-hint" class="ks-hint">Your address is the 64 hex characters shown by Ki Wallet or <code>kindelia key</code>.</div>
+      <div id="addr-hint" class="ks-hint">Your address is remembered on this device only.</div>
       <div id="miner-out" class="miner-result" aria-live="polite"></div>
     </section>
 
-    <section class="ks-section" aria-labelledby="h-blocks">
-      <div class="ks-section-head">
-        <span class="ks-index">02</span>
-        <h2 id="h-blocks">Recent blocks</h2>
-        <p>Blocks found by the pool. Rewards are credited once a block is mature.</p>
-      </div>
-      <div class="ks-panel flush"><div id="blocks-wrap"><div class="ks-empty"><strong>No blocks found yet</strong>Blocks appear here as soon as the pool finds one.</div></div></div>
-    </section>
-
-    <section class="ks-section" aria-labelledby="h-payouts">
+    <section id="miners" class="ks-section" aria-labelledby="h-miners">
       <div class="ks-section-head">
         <span class="ks-index">03</span>
-        <h2 id="h-payouts">Recent payouts</h2>
-        <p>Each payout is a signed transaction. Follow the hash to see it on the explorer.</p>
+        <h2 id="h-miners">Top miners</h2>
+        <p>Everyone hashing for the pool, ranked by hashrate. Your address is highlighted once you look it up.</p>
+        <div class="ks-tabs ks-aside" role="group" aria-label="Rank miners by">
+          <button type="button" aria-pressed="true" data-rank="hr">Hashrate</button>
+          <button type="button" aria-pressed="false" data-rank="blocks">Blocks found</button>
+          <button type="button" aria-pressed="false" data-rank="paid">Paid</button>
+        </div>
       </div>
-      <div class="ks-panel flush"><div id="payouts-wrap"><div class="ks-empty"><strong>No payouts sent yet</strong>Payouts start once balances pass the minimum.</div></div></div>
+      <ol class="ks-board" id="miners-board"><li class="ks-empty"><strong>No miners yet</strong>Miners appear here within a minute of their first share.</li></ol>
+      <div class="ks-board-foot">
+        <span class="ks-fresh" id="miners-fresh">Updates every 5 seconds</span>
+        <details class="ks-method"><summary>How this is measured</summary><p>Hashrate is estimated from the difficulty of accepted shares over the last 15 minutes, so it settles a few minutes after a miner starts. Share is that miner's part of the pool's 15-minute hashrate. The list covers the 100 addresses seen most recently.</p></details>
+      </div>
+    </section>
+
+    <section id="blocks" class="ks-section" aria-labelledby="h-blocks">
+      <div class="ks-section-head">
+        <span class="ks-index">04</span>
+        <h2 id="h-blocks">Blocks found</h2>
+        <p>Rewards are credited once a block is <span id="maturity-copy">60 blocks</span> deep, so a short reorg can never take back a payout.</p>
+      </div>
+      <div class="ks-panel flush"><div id="blocks-wrap"><div class="ks-empty"><strong>No blocks found yet</strong>Blocks appear here the moment the pool finds one.</div></div></div>
+    </section>
+
+    <section id="payouts" class="ks-section" aria-labelledby="h-payouts">
+      <div class="ks-section-head">
+        <span class="ks-index">05</span>
+        <h2 id="h-payouts">Payouts</h2>
+        <p>Each payout is a signed transaction. Follow the hash to verify it yourself.</p>
+      </div>
+      <div class="ks-panel flush"><div id="payouts-wrap"><div class="ks-empty"><strong>No payouts sent yet</strong>Payouts start once a balance passes the minimum.</div></div></div>
+    </section>
+
+    <section id="faq" class="ks-section" aria-labelledby="h-faq">
+      <div class="ks-section-head">
+        <span class="ks-index">06</span>
+        <h2 id="h-faq">Questions miners ask</h2>
+      </div>
+      <div class="ks-faq">
+        <details><summary>How am I paid?</summary><p>PPLNS: when the pool finds a block, the reward is split across the last N shares in proportion to their difficulty. Accounting uses exact integers, so the parts always add up to the whole reward minus the <span class="fee-copy">1%</span> fee.</p></details>
+        <details><summary>When does Ki reach my wallet?</summary><p>A block's reward is confirmed after <span class="mat-copy">60 blocks</span> (about a minute at one-second blocks). Once your confirmed balance passes <span class="min-copy">1 Ki</span>, it is sent in the next payout round.</p></details>
+        <details><summary>Why one-time signing keys?</summary><p>Kindelia uses Winternitz signatures, which are post-quantum but must never sign twice. The pool signs payouts one at a time from a dedicated wallet, and halts payouts instead of guessing if a key looks reused. <a href="https://kindelia.wiki/wots-safety.html">Read more</a>.</p></details>
+        <details><summary>Can I use a GPU?</summary><p>Yes. <code>kind-mine-cuda</code> speaks the same protocol and measured 1.65–2.01 GH/s on an RTX 3090 depending on clocks and thermals. An Apple Silicon build exists but has not been benchmarked on hardware yet.</p></details>
+        <details><summary>Do I need to run a node?</summary><p>No. Miners connect to the pool over UDP. The pool runs the full node.</p></details>
+      </div>
     </section>
   </div>
+  <section class="ks-band ks-cta-band" aria-labelledby="h-cta">
+    <div class="ks-wrap">
+      <div>
+        <h2 id="h-cta">Your next share could be in the next block<span class="ks-dot">.</span></h2>
+        <p>Paste your address, copy one command, and your miner shows up in the ranking above within a minute.</p>
+      </div>
+      <div class="ks-cta-row">
+        <a class="ks-btn lg primary" href="#start">Start mining <span class="arrow" aria-hidden="true">&rarr;</span></a>
+        <a class="ks-btn lg" href="https://kindeliascan.com">Open the explorer</a>
+      </div>
+    </div>
+  </section>
 </main>
 
-<footer class="ks-foot">
+<!--ks-brand-foot:Kind Pool|Kind Pool. PPLNS, exact-integer accounting, each signing key used once.-->
+<footer class="kb-foot">
   <div class="ks-wrap">
-    <span>Kind Pool. PPLNS, exact-integer accounting, each WOTS key signs once.</span>
-    <span><a href="https://kindelia.wiki/wots-safety.html">WOTS safety</a> &middot; <a href="https://kindeliascan.com">Explorer</a></span>
+    <div class="kb-foot-row">
+      <a class="kb-brand" href="./"><svg class="kb-mark" width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><g><rect width="64" height="64" rx="15" fill="#111d4d"/><path d="M16.18 46.55H22.19V38.54L26.04 34.07L34.26 46.55H41.2L30 30.03L40.9 17.45H33.7L26.51 25.85C25.06 27.59 23.62 29.3 22.19 31.02V17.45H16.18ZM43.26 46.55H49.02V25.93H43.26Z" fill="#ffffff"/><circle cx="46.14" cy="20.88" r="3.43" fill="#3ef7d7"/></g></svg><span>Kind Pool</span></a>
+      <a class="kb-built" href="https://kindelia.org" target="_blank" rel="noopener"><svg class="kb-kindelia" viewBox="0 0 335 327" aria-hidden="true" fill="currentColor"><path d="M286.763 280.286C285.925 280.286 285.122 279.953 284.53 279.36C283.938 278.768 283.605 277.964 283.605 277.126V143.302C283.605 142.464 283.273 141.661 282.68 141.068C282.088 140.476 281.285 140.143 280.448 140.143H193.451C192.613 140.143 191.81 139.81 191.218 139.217C190.626 138.625 190.293 137.821 190.293 136.983V0H143.103V327H190.293V190.017C190.293 189.179 190.626 188.375 191.218 187.782C191.81 187.19 192.613 186.857 193.451 186.857H233.773C234.611 186.857 235.414 187.19 236.006 187.782C236.598 188.375 236.931 189.179 236.931 190.017V303.643C236.931 309.838 239.39 315.779 243.768 320.159C248.146 324.539 254.083 327 260.274 327H331.103C331.94 327 332.743 326.667 333.335 326.075C333.928 325.482 334.26 324.679 334.26 323.841V283.445C334.26 282.607 333.928 281.804 333.335 281.211C332.743 280.619 331.94 280.286 331.103 280.286H286.763Z"/><path d="M283.617 46.7143V3.15936C283.617 2.32145 283.285 1.51785 282.693 0.925355C282.1 0.33286 281.297 0 280.46 0L240.076 0C239.239 0 238.435 0.33286 237.843 0.925355C237.251 1.51785 236.918 2.32145 236.918 3.15936V90.2692C236.918 91.1071 237.251 91.9107 237.843 92.5032C238.435 93.0957 239.239 93.4286 240.076 93.4286H280.448C281.285 93.4286 282.088 93.0957 282.68 92.5032C283.272 91.9107 283.605 91.1071 283.605 90.2692L283.617 46.7143Z"/><path d="M49.7298 186.857V277.127C49.7298 277.964 49.3972 278.768 48.805 279.361C48.2129 279.953 47.4097 280.286 46.5723 280.286H3.65749C2.82007 280.286 2.01695 280.619 1.42481 281.211C0.832663 281.804 0.5 282.607 0.5 283.445L0.5 323.841C0.5 324.679 0.832663 325.482 1.42481 326.075C2.01695 326.667 2.82007 327 3.65749 327H73.0731C79.2642 327 85.2016 324.539 89.5793 320.159C93.9571 315.779 96.4164 309.838 96.4164 303.643V143.302C96.4164 142.465 96.0838 141.661 95.4916 141.068C94.8995 140.476 94.0964 140.143 93.259 140.143H52.8996C52.061 140.143 51.2566 140.476 50.6626 141.068C50.0685 141.66 49.7331 142.463 49.7298 143.302V186.857Z"/></svg><span>Built for <b>Kindelia</b></span></a>
+    <ul class="kb-socials" aria-label="Kindelia community">
+      <li><a href="https://x.com/KindeliaOrg" target="_blank" rel="noopener" aria-label="Kindelia on X" title="Kindelia on X"><svg aria-hidden="true" focusable="false" viewBox="0 0 37 34" xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest"><path d="M29.1397 0H34.8132L22.4182 14.4021L37 34H25.5825L16.64 22.1139L6.40764 34H0.730636L13.9884 18.5954L0 0H11.7073L19.7906 10.8643L29.1397 0ZM27.1484 30.5477H30.2922L9.99907 3.27097H6.62546L27.1484 30.5477Z" fill="currentColor"/></svg></a></li>
+      <li><a href="https://discord.kindelia.org" target="_blank" rel="noopener" aria-label="Kindelia on Discord" title="Kindelia on Discord"><svg aria-hidden="true" focusable="false" viewBox="0 0 44 34" xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest"><path d="M37.2479 2.81841C34.4434 1.51389 31.4361 0.552779 28.2918 0.00230915C28.2346 -0.00831475 28.1774 0.0182349 28.1479 0.0713356C27.7611 0.768712 27.3327 1.6785 27.0327 2.39358C23.6507 1.88029 20.2862 1.88029 16.9736 2.39358C16.6735 1.6626 16.2296 0.768712 15.8411 0.0713356C15.8116 0.0200066 15.7544 -0.00654305 15.6971 0.00230915C12.5545 0.55102 9.54719 1.51213 6.74105 2.81841C6.71675 2.82903 6.69593 2.84675 6.68211 2.86974C0.977885 11.5092 -0.584742 19.9363 0.18183 28.259C0.185299 28.2997 0.207845 28.3386 0.239063 28.3634C4.00255 31.1653 7.64813 32.8663 11.226 33.9938C11.2833 34.0115 11.3439 33.9903 11.3804 33.9425C12.2267 32.7708 12.9812 31.5353 13.628 30.236C13.6662 30.16 13.6298 30.0697 13.5518 30.0396C12.3551 29.5794 11.2156 29.0183 10.1195 28.3811C10.0328 28.3298 10.0259 28.2041 10.1056 28.1439C10.3363 27.9687 10.567 27.7863 10.7873 27.6022C10.8271 27.5686 10.8826 27.5615 10.9295 27.5828C18.1304 30.9158 25.9262 30.9158 33.0421 27.5828C33.0889 27.5598 33.1445 27.5669 33.186 27.6005C33.4063 27.7846 33.637 27.9687 33.8694 28.1439C33.9492 28.2041 33.944 28.3298 33.8573 28.3811C32.7612 29.0307 31.6217 29.5794 30.4233 30.0378C30.3453 30.0679 30.3105 30.16 30.3487 30.236C31.0095 31.5335 31.7639 32.7689 32.5946 33.9407C32.6293 33.9903 32.6918 34.0115 32.749 33.9938C36.3442 32.8663 39.9898 31.1653 43.7533 28.3634C43.7863 28.3386 43.8071 28.3014 43.8106 28.2607C44.728 18.6388 42.2739 10.2808 37.3051 2.8715C37.2929 2.84675 37.2722 2.82903 37.2479 2.81841ZM14.7034 23.1914C12.5354 23.1914 10.7491 21.1736 10.7491 18.6955C10.7491 16.2175 12.5008 14.1997 14.7034 14.1997C16.9233 14.1997 18.6923 16.2352 18.6576 18.6955C18.6576 21.1736 16.9059 23.1914 14.7034 23.1914ZM29.3237 23.1914C27.1558 23.1914 25.3695 21.1736 25.3695 18.6955C25.3695 16.2175 27.1211 14.1997 29.3237 14.1997C31.5437 14.1997 33.3126 16.2352 33.278 18.6955C33.278 21.1736 31.5437 23.1914 29.3237 23.1914Z" fill="currentColor"/></svg></a></li>
+      <li><a href="https://t.me/kindelia" target="_blank" rel="noopener" aria-label="Kindelia on Telegram" title="Kindelia on Telegram"><svg aria-hidden="true" focusable="false" viewBox="0 0 30 30" xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest"><path fill-rule="evenodd" clip-rule="evenodd" d="M30 15C30 23.2843 23.2843 30 15 30C6.71573 30 0 23.2843 0 15C0 6.71573 6.71573 0 15 0C23.2843 0 30 6.71573 30 15ZM15.5375 11.0737C14.0786 11.6805 11.1627 12.9365 6.78987 14.8417C6.07979 15.124 5.70782 15.4003 5.67396 15.6704C5.61673 16.1269 6.18839 16.3066 6.96684 16.5514C7.07273 16.5847 7.18244 16.6192 7.29492 16.6558C8.0608 16.9047 9.09103 17.196 9.62661 17.2075C10.1124 17.218 10.6547 17.0177 11.2533 16.6067C15.3389 13.8488 17.448 12.4548 17.5804 12.4247C17.6738 12.4035 17.8032 12.3769 17.891 12.4548C17.9787 12.5328 17.97 12.6804 17.9608 12.72C17.9041 12.9614 15.6602 15.0476 14.4989 16.1272C14.1369 16.4638 13.8801 16.7025 13.8276 16.757C13.71 16.8792 13.5902 16.9947 13.475 17.1058C12.7635 17.7917 12.2299 18.306 13.5045 19.146C14.1171 19.5496 14.6072 19.8834 15.0962 20.2164C15.6302 20.5801 16.1629 20.9428 16.852 21.3946C17.0276 21.5097 17.1953 21.6292 17.3586 21.7457C17.9801 22.1887 18.5384 22.5868 19.2282 22.5233C19.6291 22.4864 20.0431 22.1095 20.2533 20.9854C20.7503 18.3289 21.727 12.5731 21.9528 10.2012C21.9726 9.99341 21.9477 9.72746 21.9277 9.61072C21.9077 9.49397 21.866 9.32763 21.7142 9.2045C21.5345 9.05867 21.257 9.02792 21.133 9.0301C20.5688 9.04004 19.7032 9.34102 15.5375 11.0737Z" fill="currentColor"/></svg></a></li>
+    </ul>
+    </div>
+    <p class="kb-foot-note">Kind Pool. PPLNS, exact-integer accounting, each signing key used once.<br>Kind Pool is made by Kind, an independent project. It is not run by the Kindelia team. Kindelia and the Kindelia logo belong to the Kindelia project.</p>
   </div>
 </footer>
+<!--/ks-brand-foot-->
 
 <script id="ks-ui-js">
 /* Kind suite shared behaviour: theme toggle (remembered), copy buttons with feedback, toast. */
@@ -617,10 +1062,12 @@ h1 code, h2 code, h3 code { background: none !important; border: 0 !important; p
         var label = btn.querySelector(".lbl") || btn;
         if (!btn._orig) btn._orig = label.textContent;
         label.textContent = ok ? "Copied" : "Copy failed";
+        if (ok && !btn.querySelector("svg.check")) btn.insertAdjacentHTML("afterbegin", '<svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>');
         btn.classList.toggle("is-done", ok);
         clearTimeout(btn._h); btn._h = setTimeout(function () { label.textContent = btn._orig; btn.classList.remove("is-done"); }, 1600);
       }
-      toast(ok ? "Copied to clipboard" : "Select the text and copy it manually");
+      toast(ok ? "Copied. Paste it into your terminal." : "Select the text and copy it manually");
+      document.dispatchEvent(new CustomEvent("ks:copied", { detail: { ok: ok, btn: btn } }));
     }
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
     else done(fallbackCopy(text));
@@ -640,140 +1087,438 @@ h1 code, h2 code, h3 code { background: none !important; border: 0 !important; p
       copy(text.trim(), c);
     }
   });
-  window.KS = { copy: copy, toast: toast };
+  /* count-up: el.dataset.count = target number; keeps formatting from fmt() */
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function countTo(el, to, fmt, ms) {
+    fmt = fmt || function (v) { return Math.round(v).toLocaleString(); };
+    var from = Number(el._ksVal);
+    if (!isFinite(from) || reduce || !isFinite(to)) { el._ksVal = to; el.innerHTML = fmt(to); return; }
+    if (from === to) { el.innerHTML = fmt(to); return; }
+    var t0 = performance.now(), d = ms || 650;
+    cancelAnimationFrame(el._ksRaf);
+    (function step(t) {
+      var k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3);
+      el.innerHTML = fmt(from + (to - from) * e);
+      if (k < 1) el._ksRaf = requestAnimationFrame(step); else el._ksVal = to;
+    })(t0);
+    el._ksVal = to;
+  }
+  /* ticking relative time: <time data-ago="unix"> */
+  function ago(sec) {
+    var s = Math.max(0, Math.floor(Date.now() / 1000 - sec));
+    if (s < 60) return s + "s ago"; if (s < 3600) return Math.floor(s / 60) + "m ago";
+    if (s < 86400) return Math.floor(s / 3600) + "h ago"; return Math.floor(s / 86400) + "d ago";
+  }
+  setInterval(function () {
+    document.querySelectorAll("[data-ago]").forEach(function (el) { var v = Number(el.getAttribute("data-ago")); if (v) el.textContent = ago(v); });
+  }, 1000);
+  /* hashprint: every hash drawn as a Ki tile. Same field tile and corner as the Kind mark,
+     a stable 5x5 mirrored pattern in white, and one spark cell, like the dot of the i. */
+  function hashprint(hex, size, title) {
+    hex = String(hex || "").toLowerCase().replace(/[^0-9a-f]/g, "");
+    while (hex.length < 40) hex += hex || "0";
+    var b = [];
+    for (var i = 0; i + 1 < hex.length && b.length < 20; i += 2) b.push(parseInt(hex.substr(i, 2), 16));
+    var s = size || 24, c = s / 7, cells = [];
+    for (var y = 0; y < 5; y++) for (var x = 0; x < 3; x++) {
+      if (b[y * 3 + x] & 1) continue;
+      if (x === 2) cells.push([2, y]); else { cells.push([x, y]); cells.push([4 - x, y]); }
+    }
+    if (cells.length < 4) for (var y2 = 0; y2 < 5; y2++) if (!cells.some(function (q) { return q[0] === 2 && q[1] === y2; })) cells.push([2, y2]);
+    var dot = b[16] % cells.length, out = "";
+    for (var k = 0; k < cells.length; k++)
+      out += '<rect x="' + ((1 + cells[k][0]) * c).toFixed(2) + '" y="' + ((1 + cells[k][1]) * c).toFixed(2) + '" width="' + c.toFixed(2) + '" height="' + c.toFixed(2) +
+        '" rx="' + (c * .24).toFixed(2) + '" fill="' + (k === dot ? "#3ef7d7" : "#ffffff") + '"/>';
+    return '<svg class="ks-tile" width="' + s + '" height="' + s + '" viewBox="0 0 ' + s + ' ' + s + '" role="img" aria-label="' + (title || "hashprint") + '">' +
+      '<rect width="' + s + '" height="' + s + '" rx="' + (s * 15 / 64).toFixed(2) + '" fill="#111d4d"/>' + out + '</svg>';
+  }
+  /* ribbon: render tiles; marks keys not seen before as new */
+  function ribbon(track, items, seen) {
+    track.textContent = "";
+    items.forEach(function (it) {
+      var a = document.createElement("a");
+      a.className = "ks-ribbon-tile" + (seen && !seen.has(it.key) ? " is-new" : "") + (it.pending ? " pending" : "");
+      a.setAttribute("href", it.href);
+      a.title = it.title;
+      a.innerHTML = hashprint(it.key, 40, it.title);
+      var l = document.createElement("span"); l.textContent = it.label; a.appendChild(l);
+      track.appendChild(a);
+    });
+    return new Set(items.map(function (it) { return it.key; }));
+  }
+
+  function attr(n, v) { return " " + n + '="' + String(v).replace(/[&"<]/g, function (c) { return { "&": "&amp;", '"': "&quot;", "<": "&lt;" }[c]; }) + '"'; }
+  /* board: ranked list. rows = [{key, href, name, by, vals:[html...], share:0..1, me, muted}] */
+  function board(el, head, rows, opts) {
+    opts = opts || {};
+    var show = opts.show || rows.length, cols = head.length - 2;
+    var h = '<div class="ks-board-head" style="--cols:' + cols + '" aria-hidden="true">' + head.map(function (x) { return '<span>' + x + '</span>'; }).join("") + '</div>';
+    rows.slice(0, show).forEach(function (r, i) {
+      h += '<li class="ks-board-row' + (r.me ? " is-me" : "") + (r.muted ? " muted" : "") + (r.tile === false ? " plain" : "") + '" style="--cols:' + cols + '">' +
+        '<span class="rk">' + (r.rank != null ? r.rank : i + 1) + '</span>' +
+        '<a class="who"' + attr("href", r.href) + '>' + (r.tile === false ? "" : hashprint(r.key, 32, r.name)) + '<span><span class="name">' + r.name + '</span>' + (r.by ? '<span class="by">' + r.by + '</span>' : "") + '</span></a>' +
+        r.vals.map(function (v) { return '<span class="val">' + v + '</span>'; }).join("") +
+        (r.share != null ? '<span class="bar" style="--w:' + Math.max(0, Math.min(100, r.share * 100)).toFixed(1) + '%"></span>' : "") + '</li>';
+    });
+    el.innerHTML = h;
+    el.setAttribute("role", "list");
+  }
+
+  /* section rail: highlight the link of the section in view */
+  function rail(nav) {
+    if (!nav || !("IntersectionObserver" in window)) return;
+    var links = Array.prototype.slice.call(nav.querySelectorAll('a[href^="#"]'));
+    var map = {};
+    links.forEach(function (a) { var t = document.getElementById(a.getAttribute("href").slice(1)); if (t) map[t.id] = a; });
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        links.forEach(function (a) { a.classList.toggle("is-on", a === map[e.target.id]); });
+        var on = map[e.target.id]; if (on && on.scrollIntoView && nav.scrollWidth > nav.clientWidth) on.parentNode.scrollLeft = on.offsetLeft - 24;
+      });
+    }, { rootMargin: "-130px 0px -60% 0px" });
+    Object.keys(map).forEach(function (id) { io.observe(document.getElementById(id)); });
+  }
+  document.querySelectorAll(".ks-rail").forEach(rail);
+
+  /* command bar: one search for the whole suite (Ctrl K / ⌘K, or "/" where a page has no search of its own) */
+  var SUITE = [
+    ["Wallet", "Ki Wallet (Web)", "https://kindeliascan.com/wallet/", "create address, send and receive"],
+    ["Pool", "Start mining", "https://kindeliapool.com/#start", "2 minutes, CPU or NVIDIA"],
+    ["Pool", "Check my balance", "https://kindeliapool.com/#lookup", "hashrate, unpaid, paid"],
+    ["Pool", "Top miners", "https://kindeliapool.com/#miners", "ranked by hashrate"],
+    ["Pool", "Blocks the pool found", "https://kindeliapool.com/#blocks", ""],
+    ["Pool", "Payouts", "https://kindeliapool.com/#payouts", "signed transactions"],
+    ["Explorer", "Latest blocks", "https://kindeliascan.com/#home", "live chain tip"],
+    ["Explorer", "Recent transactions", "https://kindeliascan.com/#txs", ""],
+    ["Explorer", "Mempool", "https://kindeliascan.com/#pool", "waiting transactions"],
+    ["Explorer", "The Book", "https://kindeliascan.com/#book/0", "immutable definitions"],
+    ["Mine", "Estimate my Ki", "https://minekindelia.com/#yield", "calculator"],
+    ["Mine", "Hardware ranking", "https://minekindelia.com/#hardware", "measured hashrates"],
+    ["Mine", "Set up a miner", "https://minekindelia.com/#setup", "CPU, CUDA, Metal"],
+    ["Wiki", "Overview", "https://kindelia.wiki/index.html", ""],
+    ["Wiki", "Why Kindelia", "https://kindelia.wiki/why-kindelia.html", ""],
+    ["Wiki", "WOTS safety", "https://kindelia.wiki/wots-safety.html", "never sign twice"],
+    ["Wiki", "PoW and mining", "https://kindelia.wiki/pow-and-mining.html", "difficulty, orphans"],
+    ["Wiki", "NanoBend and apps", "https://kindelia.wiki/nanobend.html", ""],
+    ["Wiki", "Node operations", "https://kindelia.wiki/node-ops.html", ""],
+    ["Wiki", "Conformance vectors", "https://kindelia.wiki/vectors.html", ""]
+  ];
+  var SCAN = "https://kindeliascan.com/";
+  var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+  var mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  var kb, kin, klist, kitems = [], ksel = 0, kprev = null;
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function kbuild() {
+    kb = document.createElement("div");
+    kb.className = "ks-kbar"; kb.setAttribute("role", "dialog"); kb.setAttribute("aria-modal", "true"); kb.setAttribute("aria-label", "Search the Kind suite");
+    kb.innerHTML = '<div class="ks-kbar-box"><div class="ks-kbar-in">' + ICON + '<input type="text" spellcheck="false" autocomplete="off" placeholder="Search pages, or paste a height, hash or address" aria-label="Search" aria-controls="ks-kbar-list"><kbd>Esc</kbd></div>' +
+      '<ul class="ks-kbar-list" id="ks-kbar-list" role="listbox"></ul><div class="ks-kbar-foot"><span><kbd>&uarr;</kbd> <kbd>&darr;</kbd> to move</span><span><kbd>Enter</kbd> to open</span><span style="margin-left:auto">Kind suite</span></div></div>';
+    document.body.appendChild(kb);
+    kin = kb.querySelector("input"); klist = kb.querySelector("ul");
+    kb.addEventListener("click", function (e) { if (e.target === kb) kclose(); });
+    kin.addEventListener("input", krender);
+    kin.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); ksel = (ksel + (e.key === "ArrowDown" ? 1 : kitems.length - 1)) % Math.max(1, kitems.length); kmark(); }
+      else if (e.key === "Enter") { e.preventDefault(); var it = kitems[ksel]; if (it) { kclose(); location.href = it.href; } }
+      else if (e.key === "Escape") { e.preventDefault(); kclose(); }
+      else if (e.key === "Tab") { e.preventDefault(); }
+    });
+  }
+  function krender() {
+    var q = kin.value.trim(), ql = q.toLowerCase().replace(/^0x/, ""), out = [];
+    if (/^[0-9a-f]{64}$/.test(ql)) {
+      out.push({ g: "Explorer", t: '<span class="mono">' + ql.slice(0, 10) + "…" + ql.slice(-8) + '</span>', s: "address", href: SCAN + "#entry/" + ql, tile: ql });
+      out.push({ g: "Explorer", t: '<span class="mono">' + ql.slice(0, 10) + "…" + ql.slice(-8) + '</span>', s: "transaction", href: SCAN + "#tx/" + ql, tile: ql });
+      out.push({ g: "Explorer", t: '<span class="mono">' + ql.slice(0, 10) + "…" + ql.slice(-8) + '</span>', s: "block hash", href: SCAN + "#block/" + ql, tile: ql });
+    } else if (/^\d{1,12}$/.test(ql)) {
+      out.push({ g: "Explorer", t: "Block " + Number(ql).toLocaleString(), s: "by height", href: SCAN + "#block/" + ql, ic: "#" });
+    } else if (/^@\d{1,12}$/.test(ql)) {
+      out.push({ g: "Explorer", t: "Book entry " + ql, s: "NanoBend definition", href: SCAN + "#book/" + ql.slice(1), ic: "@" });
+    }
+    var words = ql.split(/\s+/).filter(Boolean);
+    SUITE.forEach(function (r) {
+      var hay = (r[0] + " " + r[1] + " " + r[3]).toLowerCase();
+      if (words.every(function (w) { return hay.indexOf(w) >= 0; })) out.push({ g: r[0], t: esc(r[1]), s: r[3], href: r[2], ic: r[0].charAt(0) });
+    });
+    kitems = out; ksel = 0;
+    if (!out.length) { klist.innerHTML = '<li class="ks-kbar-empty">Nothing matches. Try a block height, a 64-hex hash or a page name.</li>'; return; }
+    var h = "", g = "";
+    out.forEach(function (it, i) {
+      if (it.g !== g) { g = it.g; h += '<li class="ks-kbar-group" role="presentation">' + g + '</li>'; }
+      h += '<li class="ks-kbar-item" role="option" id="ks-k' + i + '"><a' + attr("href", it.href) + ' tabindex="-1"><span class="ic">' + (it.tile ? hashprint(it.tile, 22) : it.ic) + '</span>' + it.t + '<span class="s">' + esc(it.s || "") + '</span></a></li>';
+    });
+    klist.innerHTML = h;
+    Array.prototype.forEach.call(klist.querySelectorAll(".ks-kbar-item a"), function (a) { a.addEventListener("click", kclose); });
+    kmark();
+  }
+  function kmark() {
+    Array.prototype.forEach.call(klist.querySelectorAll(".ks-kbar-item"), function (li, i) { li.classList.toggle("on", i === ksel); li.setAttribute("aria-selected", i === ksel); if (i === ksel) li.scrollIntoView({ block: "nearest" }); });
+    kin.setAttribute("aria-activedescendant", "ks-k" + ksel);
+  }
+  function kopen(q) {
+    if (!kb) kbuild();
+    kprev = document.activeElement;
+    kb.classList.add("open"); kin.value = q || ""; krender(); kin.focus();
+    document.documentElement.style.overflow = "hidden";
+  }
+  function kclose() { if (!kb) return; kb.classList.remove("open"); document.documentElement.style.overflow = ""; if (kprev && kprev.focus) kprev.focus(); }
+  (function () {
+    var end = document.querySelector(".ks-top-end");
+    if (end && !end.querySelector(".ks-kbtn")) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "ks-kbtn"; b.setAttribute("aria-label", "Search the Kind suite");
+      b.innerHTML = ICON + '<span class="t">Search</span><kbd>' + (mac ? "⌘" : "Ctrl ") + 'K</kbd>';
+      b.addEventListener("click", function () { kopen(); });
+      end.insertBefore(b, end.firstChild);
+    }
+    document.addEventListener("keydown", function (e) {
+      if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) { e.preventDefault(); kb && kb.classList.contains("open") ? kclose() : kopen(); }
+    });
+  })();
+
+  window.KS = { copy: copy, toast: toast, countTo: countTo, ago: ago, hashprint: hashprint, ribbon: ribbon, board: board, rail: rail, search: kopen };
 })();
 </script>
 <script>
 const UNITS = 1e6;
-const $ = id => document.getElementById(id);
 const SHOW = 10;
+const $ = id => document.getElementById(id);
 let showAllBlocks = false;
+let seenBlocks = null;
+let lastStats = null;
+let miner = "cpu";
+let copiedOnce = false;
 
 function esc(s) {
   return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 function hashParts(h) {
-  if (!h || h <= 0) return ["0", "H/s"];
+  if (!h || h <= 0) return [0, "H/s", 1];
   const u = ["H/s", "kH/s", "MH/s", "GH/s", "TH/s", "PH/s"];
-  let i = 0;
-  while (h >= 1000 && i < u.length - 1) { h /= 1000; i++; }
-  return [h.toFixed(h >= 100 ? 1 : 2), u[i]];
+  let i = 0, d = 1;
+  while (h >= 1000 && i < u.length - 1) { h /= 1000; d *= 1000; i++; }
+  return [h, u[i], d];
 }
-function fmtHash(h) { return hashParts(h).join(" "); }
+function fmtHash(h) { const p = hashParts(h); return p[0].toFixed(p[0] >= 100 ? 1 : 2) + " " + p[1]; }
 function fmtKi(u) { return (Number(u || 0) / UNITS).toFixed(4) + " Ki"; }
+function kiShort(u) { const v = Number(u || 0) / UNITS; return (v % 1 === 0 ? v.toFixed(0) : v.toFixed(2)) + " Ki"; }
 function shortHex(s) { return s && s.length > 16 ? s.slice(0, 8) + "…" + s.slice(-6) : (s || "-"); }
-function fmtAge(ts) {
-  if (!ts) return "-";
-  const d = Math.max(0, Math.floor(Date.now() / 1000 - ts));
-  if (d < 60) return d + "s ago";
-  if (d < 3600) return Math.floor(d / 60) + "m ago";
-  if (d < 86400) return Math.floor(d / 3600) + "h ago";
-  return Math.floor(d / 86400) + "d ago";
-}
 function chip(status) {
   const cls = status === "confirmed" ? "ok" : status === "pending" || status === "sent" ? "warn" : "bad";
   return '<span class="ks-chip ' + cls + '">' + esc(status) + '</span>';
 }
 function setChip(el, text, cls, title) { el.textContent = text; el.className = "ks-chip " + cls; el.title = title || ""; }
+const isAddr = v => /^[0-9a-f]{64}$/.test(v);
+
+function renderCmd() {
+  const host = lastStats ? lastStats.connect_host + ":" + lastStats.udp_port : "udp.kindeliapool.com:42010";
+  const raw = $("start-addr").value.trim().toLowerCase();
+  const ok = isAddr(raw) && !/^0+$/.test(raw);
+  const addr = ok ? raw : "YOUR_64_HEX_ADDRESS";
+  $("connect-cmd").textContent = miner === "gpu"
+    ? "kind-mine-cuda --pool " + host + " --addr " + addr + " --devices all --diff-hint 28"
+    : "kind-mine --pool " + host + " --addr " + addr + " --threads 4";
+  $("cmd-hint").innerHTML = miner === "gpu"
+    ? 'Get the prebuilt binary from <a href="https://github.com/itsanderz/kind-pool/releases/latest">GitHub Releases</a>. <code>--devices all</code> uses every NVIDIA card. Measured 2.008 GH/s on an RTX 3090.'
+    : 'Get the prebuilt binary for Windows, Linux or macOS from <a href="https://github.com/itsanderz/kind-pool/releases/latest">GitHub Releases</a>. Raise <code>--threads</code> to your core count.';
+  $("start-search").classList.toggle("is-valid", ok);
+  const hint = $("start-hint");
+  if (!raw) { hint.className = "ks-hint"; hint.innerHTML = 'No address yet? <a href="https://kindeliascan.com/wallet/">Ki Wallet makes one</a> in under a minute.'; }
+  else if (ok) { hint.className = "ks-hint ok"; hint.textContent = "Address added. The command now pays you."; }
+  else { hint.className = "ks-hint" + (raw.length >= 64 ? " bad" : ""); hint.textContent = raw.length < 64 ? raw.length + " of 64 characters" : "That is not a valid address. Use 64 hex characters, not all zeros."; }
+  updateSteps(ok);
+}
+function updateSteps(addrOk) {
+  const done = [addrOk, addrOk && copiedOnce, addrOk && copiedOnce && !!window._minerSeen];
+  const n = done.filter(Boolean).length;
+  document.querySelectorAll("#steps .ks-step").forEach((el, i) => {
+    el.classList.toggle("is-done", done[i]);
+    el.classList.toggle("is-current", !done[i] && (i === 0 || done[i - 1]));
+  });
+  $("steps").style.setProperty("--p", (n === 0 ? 0 : n === 1 ? 50 : 100) + "%");
+}
+
+let rankBy = "hr", showAllMiners = false, lastMiners = [];
+function renderMiners() {
+  const el = $("miners-board"), ms = lastMiners.slice();
+  if (!ms.length) return;
+  const total = ms.reduce((a, m) => a + (Number(m.hashrate_15m) || 0), 0);
+  const key = { hr: m => Number(m.hashrate_15m) || 0, blocks: m => Number(m.blocks_found) || 0, paid: m => Number(m.paid_units) || 0 }[rankBy];
+  ms.sort((a, b) => key(b) - key(a) || (b.shares_accepted - a.shares_accepted));
+  const me = ($("addr-input").value || "").trim().toLowerCase();
+  const ex = (lastStats && lastStats.explorer_url || "https://kindeliascan.com").replace(/\/+$/, "");
+  const active = ms.filter(m => m.active_workers > 0).length;
+  KS.board(el, ["#", "Miner", "Hashrate, 15 min", "Share", "Blocks found"], ms.map(m => ({
+    key: m.addr, href: ex + "/#entry/" + encodeURIComponent(m.addr), name: esc(shortHex(m.addr)),
+    by: m.addr === me ? "You" : (m.active_workers > 0 ? m.active_workers + (m.active_workers === 1 ? " worker" : " workers") + " online" : "offline"),
+    me: m.addr === me, muted: !(m.active_workers > 0),
+    vals: [fmtHash(m.hashrate_15m), total > 0 ? ((Number(m.hashrate_15m) || 0) / total * 100).toFixed(1) + "%" : "-", Number(m.blocks_found || 0).toLocaleString() + '<small>' + kiShort(m.paid_units) + ' paid</small>'],
+    share: total > 0 ? (Number(m.hashrate_15m) || 0) / total : 0
+  })), { show: showAllMiners ? ms.length : SHOW });
+  if (ms.length > SHOW) el.insertAdjacentHTML("beforeend", '<li class="ks-board-more"><button type="button" class="ks-btn sm" id="more-miners">' + (showAllMiners ? "Show the top " + SHOW : "Show all " + ms.length + " miners") + '</button></li>');
+  const mm = $("more-miners"); if (mm) mm.onclick = () => { showAllMiners = !showAllMiners; renderMiners(); };
+  $("miners-fresh").innerHTML = '<span class="ks-live" aria-hidden="true"></span><span><b>' + active + '</b> of ' + ms.length + ' miners online, data through block <b>' + (lastStats ? Number(lastStats.height).toLocaleString() : "-") + '</b>, updated <time data-ago="' + Math.floor(Date.now() / 1000) + '">just now</time></span>';
+}
+document.querySelectorAll("[data-rank]").forEach(b => b.addEventListener("click", () => {
+  rankBy = b.dataset.rank;
+  document.querySelectorAll("[data-rank]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  renderMiners();
+}));
+async function refreshMiners() {
+  try { const r = await fetch("api/miners").then(x => x.json()); lastMiners = r.miners || []; renderMiners(); } catch (_) {}
+}
 
 async function refresh() {
+  refreshMiners();
   try {
     const [st, bl, py] = await Promise.all([
       fetch("api/stats").then(r => r.json()),
       fetch("api/blocks").then(r => r.json()),
       fetch("api/payouts").then(r => r.json())
     ]);
+    const first = !lastStats;
+    lastStats = st;
     $("pool-name").textContent = st.pool_name || "Kind Pool";
     setChip($("node-pill"), st.node_online ? "node online" : "node offline", st.node_online ? "ok" : "bad");
     $("live-dot").className = "ks-live" + (st.node_online ? "" : " off");
-    if (st.payout_halted) {
-      setChip($("payout-pill"), "payouts halted", "bad", st.payout_halt_reason || "manual inspection required");
-    } else {
-      setChip($("payout-pill"), st.payout_dry_run ? "payouts dry-run" : "payouts live", st.payout_dry_run ? "warn" : "ok");
-    }
-    $("meta-line").textContent = "height " + Number(st.height).toLocaleString() + " · UDP " + st.udp_port;
-    const hp = hashParts(st.hashrate_15m);
-    $("st-hash").innerHTML = esc(hp[0]) + '<span class="unit">' + esc(hp[1]) + '</span>';
-    $("st-hash-sub").textContent = "1 min " + fmtHash(st.hashrate_1m) + ", 1 h " + fmtHash(st.hashrate_1h);
-    $("st-workers").textContent = Number(st.active_workers).toLocaleString();
-    $("st-miners").textContent = st.active_miners + " active addresses";
-    $("st-blocks").textContent = Number(st.blocks_confirmed).toLocaleString();
-    $("st-orphan").textContent = st.blocks_pending + " pending, " + (st.orphan_rate * 100).toFixed(1) + "% orphan";
-    $("st-diff").textContent = Number(st.net_diff || 0).toLocaleString();
-    $("st-reward").textContent = fmtKi(st.reward_units) + " per block";
-    $("st-fee").textContent = (st.fee_bps / 100).toFixed(2) + "%";
-    $("st-terms").textContent = "PPLNS, " + st.maturity_blocks + "-block maturity, min " + fmtKi(st.min_payout_units);
-    const ex = (st.explorer_url || "https://kindeliascan.com").replace(/\/+$/, "");
-    $("connect-cmd").textContent = "kind-mine --pool " + st.connect_host + ":" + st.udp_port + " --addr YOUR_64_HEX_ADDRESS --threads 4";
+    if (st.payout_halted) setChip($("payout-pill"), "payouts paused for review", "bad", st.payout_halt_reason || "manual inspection required");
+    else setChip($("payout-pill"), st.payout_dry_run ? "payouts in test mode" : "payouts live", st.payout_dry_run ? "warn" : "ok");
+    $("meta-line").textContent = "height " + Number(st.height).toLocaleString();
 
+    const hp = hashParts(st.hashrate_15m);
+    KS.countTo($("st-hash"), Number(st.hashrate_15m) || 0, v => {
+      const x = v / hp[2];
+      return esc(x.toFixed(x >= 100 ? 1 : 2)) + '<span class="unit">' + hp[1] + '</span>';
+    });
+    $("st-hash-sub").textContent = "1 min " + fmtHash(st.hashrate_1m) + ", 1 h " + fmtHash(st.hashrate_1h);
+    KS.countTo($("st-workers"), Number(st.active_workers) || 0);
+    $("st-miners").textContent = st.active_miners + (st.active_miners === 1 ? " address" : " addresses");
+    KS.countTo($("st-blocks"), Number(st.blocks_confirmed) || 0);
+    $("st-orphan").textContent = st.blocks_pending + " maturing, " + (st.orphan_rate * 100).toFixed(1) + "% orphaned";
+    $("st-diff").textContent = Number(st.net_diff || 0).toLocaleString();
+    $("st-reward").textContent = kiShort(st.reward_units) + " per block";
+    const fee = (st.fee_bps / 100).toFixed(st.fee_bps % 100 ? 2 : 0) + "%";
+    $("st-fee").textContent = (st.fee_bps / 100).toFixed(2) + "%";
+    $("st-terms").textContent = "PPLNS, paid from " + kiShort(st.min_payout_units);
+    $("proof-fee").textContent = fee + " fee";
+    $("proof-min").textContent = "Paid from " + kiShort(st.min_payout_units);
+    document.querySelectorAll(".fee-copy").forEach(e => e.textContent = fee);
+    document.querySelectorAll(".min-copy").forEach(e => e.textContent = kiShort(st.min_payout_units));
+    document.querySelectorAll(".mat-copy").forEach(e => e.textContent = st.maturity_blocks + " blocks");
+    $("maturity-copy").textContent = st.maturity_blocks + " blocks";
+    if (first) renderCmd();
+
+    const ex = (st.explorer_url || "https://kindeliascan.com").replace(/\/+$/, "");
     if (bl.blocks && bl.blocks.length) {
-      $("blocks-wrap").innerHTML = '<div class="ks-table-wrap"><table class="ks-table"><thead><tr><th>Height</th><th>Hash</th><th>Finder</th><th class="right">Reward</th><th>Status</th><th class="right">Age</th></tr></thead><tbody>' +
+      const b0 = bl.blocks[0];
+      $("last-block-line").innerHTML = '<span>Last block found</span> <strong><time data-ago="' + Number(b0.found_at) + '">' + KS.ago(b0.found_at) + '</time></strong>';
+      const prev = seenBlocks;
+      seenBlocks = new Set(bl.blocks.map(b => b.hash));
+      $("ribbon").hidden = false;
+      KS.ribbon($("ribbon-track"), bl.blocks.slice(0, 24).map(b => ({
+        key: b.hash, href: ex + "/#block/" + encodeURIComponent(b.hash), label: "#" + Number(b.height).toLocaleString(),
+        title: "Block " + Number(b.height).toLocaleString() + ", " + b.status, pending: b.status !== "confirmed" })), prev);
+      $("blocks-wrap").innerHTML = '<div class="ks-table-wrap"><table class="ks-table"><thead><tr><th>Height</th><th>Hash</th><th>Finder</th><th class="right">Reward</th><th>Status</th><th class="right">Found</th></tr></thead><tbody>' +
         bl.blocks.slice(0, showAllBlocks ? bl.blocks.length : SHOW).map(b =>
-          '<tr><td class="num"><a href="' + ex + '/#block/' + encodeURIComponent(b.height) + '">' + esc(Number(b.height).toLocaleString()) + '</a></td>' +
-          '<td class="mono"><a href="' + ex + '/#block/' + encodeURIComponent(b.hash) + '" title="' + esc(b.hash) + '">' + esc(shortHex(b.hash)) + '</a></td>' +
-          '<td class="mono"><a href="' + ex + '/#entry/' + encodeURIComponent(b.finder_addr) + '" title="' + esc(b.finder_addr) + '">' + esc(shortHex(b.finder_addr)) + '</a></td>' +
-          '<td class="right num">' + fmtKi(b.reward + b.fees) + '</td><td>' + chip(b.status) + '</td><td class="right num dim">' + fmtAge(b.found_at) + '</td></tr>'
+          '<tr' + (prev && !prev.has(b.hash) ? ' class="is-new"' : '') + '><td class="num"><a href="' + ex + '/#block/' + encodeURIComponent(b.height) + '">' + esc(Number(b.height).toLocaleString()) + '</a></td>' +
+          '<td class="mono"><a href="' + ex + '/#block/' + encodeURIComponent(b.hash) + '" title="' + esc(b.hash) + '" class="ks-hp">' + KS.hashprint(b.hash, 18) + esc(shortHex(b.hash)) + '</a></td>' +
+          '<td class="mono"><a href="' + ex + '/#entry/' + encodeURIComponent(b.finder_addr) + '" title="' + esc(b.finder_addr) + '" class="ks-hp">' + KS.hashprint(b.finder_addr, 18) + esc(shortHex(b.finder_addr)) + '</a></td>' +
+          '<td class="right num">' + fmtKi(b.reward + b.fees) + '</td><td>' + chip(b.status) + '</td><td class="right num dim"><time data-ago="' + Number(b.found_at) + '">' + KS.ago(b.found_at) + '</time></td></tr>'
         ).join("") + '</tbody></table></div>' +
         (bl.blocks.length > SHOW ? '<div class="ks-row" style="justify-content:center;padding:12px;border-top:1px solid var(--border)"><button type="button" class="ks-btn sm" id="more-blocks">' + (showAllBlocks ? "Show the latest " + SHOW : "Show all " + bl.blocks.length + " blocks") + '</button></div>' : "");
       const mb = $("more-blocks");
       if (mb) mb.onclick = () => { showAllBlocks = !showAllBlocks; refresh(); };
     }
     if (py.payouts && py.payouts.length) {
-      $("payouts-wrap").innerHTML = '<div class="ks-table-wrap"><table class="ks-table"><thead><tr><th>Address</th><th class="right">Amount</th><th>Transaction</th><th>Status</th><th class="right">Age</th></tr></thead><tbody>' +
+      $("payouts-wrap").innerHTML = '<div class="ks-table-wrap"><table class="ks-table"><thead><tr><th>Address</th><th class="right">Amount</th><th>Transaction</th><th>Status</th><th class="right">Sent</th></tr></thead><tbody>' +
         py.payouts.map(p =>
-          '<tr><td class="mono"><a href="' + ex + '/#entry/' + encodeURIComponent(p.addr) + '" title="' + esc(p.addr) + '">' + esc(shortHex(p.addr)) + '</a></td>' +
+          '<tr><td class="mono"><a href="' + ex + '/#entry/' + encodeURIComponent(p.addr) + '" title="' + esc(p.addr) + '" class="ks-hp">' + KS.hashprint(p.addr, 18) + esc(shortHex(p.addr)) + '</a></td>' +
           '<td class="right num">' + fmtKi(p.amount) + '</td>' +
           '<td class="mono">' + (p.tx_hash ? '<a href="' + ex + '/#tx/' + encodeURIComponent(p.tx_hash) + '" title="' + esc(p.tx_hash) + '">' + esc(shortHex(p.tx_hash)) + '</a>' : '<span class="dim">not sent</span>') + '</td>' +
-          '<td>' + chip(p.status) + '</td><td class="right num dim">' + fmtAge(p.created_at) + '</td></tr>'
+          '<td>' + chip(p.status) + '</td><td class="right num dim"><time data-ago="' + Number(p.created_at) + '">' + KS.ago(p.created_at) + '</time></td></tr>'
         ).join("") + '</tbody></table></div>';
     }
+    const saved = $("addr-input").value.trim().toLowerCase();
+    if (isAddr(saved) && $("miner-out").dataset.addr === saved) lookup(saved, true);
   } catch (e) {
     setChip($("node-pill"), "pool API unreachable", "bad", "Retrying every 5 seconds");
     $("live-dot").className = "ks-live off";
   }
 }
 
-const HINT_DEFAULT = 'Your address is the 64 hex characters shown by Ki Wallet or <code>kindelia key</code>.';
+async function lookup(addr, quiet) {
+  const out = $("miner-out");
+  if (!quiet) out.innerHTML = '<div class="ks-strip"><div><span class="ks-skel" style="width:60%"></span></div><div><span class="ks-skel" style="width:50%"></span></div><div><span class="ks-skel" style="width:70%"></span></div></div>';
+  let r;
+  try { r = await fetch("api/miner/" + addr).then(x => x.json()); }
+  catch (_) { if (!quiet) out.innerHTML = '<div class="ks-note bad">The pool did not answer. It retries on its own in a few seconds.</div>'; return; }
+  out.dataset.addr = addr;
+  if (r.error) {
+    out.innerHTML = '<div class="ks-note"><strong>No shares from this address yet.</strong><br>If you just started your miner, give it a minute. This updates on its own.</div>';
+    return;
+  }
+  window._minerSeen = true;
+  renderCmd();
+  const m = r.miner;
+  const prevConf = window._prevConf;
+  window._prevConf = m.confirmed_units;
+  const gain = quiet && prevConf != null && m.confirmed_units > prevConf
+    ? ' <span class="ks-chip ok ks-rise" style="vertical-align:middle">+' + ((m.confirmed_units - prevConf) / UNITS).toFixed(4) + ' Ki</span>' : '';
+  const html =
+    '<div class="ks-entity me-id">' + '<span class="ks-hp ks-hp-lg">' + KS.hashprint(addr, 56, "Your miner") + '</span><div><div class="ks-eyebrow">Your miner</div><div class="mono">' + esc(shortHex(addr)) + '</div><div class="ks-hint" style="margin-top:2px">This picture is drawn from your address. Look for it in the blocks and payouts below.</div></div></div>' +
+    '<div class="ks-strip' + (quiet ? '' : ' ks-rise') + '">' +
+    '<div><div class="k">Your hashrate, 15 min</div><div class="v">' + fmtHash(r.hashrate_15m) + '</div></div>' +
+    '<div><div class="k">Confirmed, unpaid</div><div class="v">' + fmtKi(m.confirmed_units) + gain + '</div><div class="s">paid out from ' + (lastStats ? kiShort(lastStats.min_payout_units) : "1 Ki") + '</div></div>' +
+    '<div><div class="k">Total paid</div><div class="v">' + fmtKi(m.paid_units) + '</div></div>' +
+    '<div><div class="k">Shares accepted</div><div class="v">' + Number(m.shares_accepted).toLocaleString() + '</div><div class="s">' + m.shares_stale + ' stale, ' + m.shares_invalid + ' invalid</div></div>' +
+    '</div>';
+  out.innerHTML = html;
+}
+
+$("start-addr").addEventListener("input", () => {
+  renderCmd();
+  const v = $("start-addr").value.trim().toLowerCase();
+  if (isAddr(v)) { $("addr-input").value = v; try { localStorage.setItem("kind-pool-addr", v); } catch (_) {} }
+});
+document.querySelectorAll('[data-miner]').forEach(b => b.addEventListener("click", () => {
+  miner = b.dataset.miner;
+  document.querySelectorAll('[data-miner]').forEach(x => { const on = x === b; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; });
+  renderCmd();
+}));
+document.addEventListener("ks:copied", e => {
+  if (e.detail.ok && e.detail.btn && e.detail.btn.id === "copy-btn") { copiedOnce = true; renderCmd(); }
+});
+
 $("addr-input").addEventListener("input", () => {
   const v = $("addr-input").value.trim();
   const hint = $("addr-hint");
   $("addr-input").removeAttribute("aria-invalid");
-  if (!v) { hint.className = "ks-hint"; hint.innerHTML = HINT_DEFAULT; return; }
+  if (!v) { hint.className = "ks-hint"; hint.textContent = "Your address is remembered on this device only."; return; }
   const ok = /^[0-9a-fA-F]{64}$/.test(v);
   hint.className = "ks-hint" + (ok ? " ok" : "");
-  hint.textContent = ok ? "Valid address. Press Enter to look it up." : v.length + " of 64 characters";
+  hint.textContent = ok ? "Valid address. Press Enter." : v.length + " of 64 characters";
 });
-
-$("lookup-form").addEventListener("submit", async ev => {
+$("lookup-form").addEventListener("submit", ev => {
   ev.preventDefault();
   const addr = $("addr-input").value.trim().toLowerCase();
-  const out = $("miner-out");
   const hint = $("addr-hint");
-  if (!/^[0-9a-f]{64}$/.test(addr)) {
+  if (!isAddr(addr)) {
     $("addr-input").setAttribute("aria-invalid", "true");
     hint.className = "ks-hint bad";
     hint.textContent = "Expected 64 hex characters (0-9, a-f).";
-    out.innerHTML = "";
+    $("miner-out").innerHTML = "";
     return;
   }
-  out.innerHTML = '<div class="ks-strip"><div><span class="ks-skel" style="width:60%"></span></div><div><span class="ks-skel" style="width:50%"></span></div><div><span class="ks-skel" style="width:70%"></span></div></div>';
-  let r;
-  try { r = await fetch("api/miner/" + addr).then(x => x.json()); }
-  catch (_) { out.innerHTML = '<div class="ks-note bad">The pool API did not answer. Try again in a few seconds.</div>'; return; }
-  if (r.error) {
-    out.innerHTML = '<div class="ks-note"><strong>' + esc(r.error) + '</strong><br>If you only just connected, shares can take a minute to appear.</div>';
-    return;
-  }
-  const m = r.miner;
-  out.innerHTML =
-    '<div class="ks-strip">' +
-    '<div><div class="k">Hashrate, 15 min</div><div class="v">' + fmtHash(r.hashrate_15m) + '</div></div>' +
-    '<div><div class="k">Confirmed, unpaid</div><div class="v">' + fmtKi(m.confirmed_units) + '</div></div>' +
-    '<div><div class="k">Total paid</div><div class="v">' + fmtKi(m.paid_units) + '</div></div>' +
-    '<div><div class="k">Shares accepted</div><div class="v">' + Number(m.shares_accepted).toLocaleString() + '</div><div class="s">' + m.shares_stale + ' stale, ' + m.shares_invalid + ' invalid</div></div>' +
-    '</div>';
+  try { localStorage.setItem("kind-pool-addr", addr); } catch (_) {}
+  lookup(addr, false);
 });
 
+try {
+  const saved = localStorage.getItem("kind-pool-addr");
+  if (saved && isAddr(saved)) { $("addr-input").value = saved; $("start-addr").value = saved; lookup(saved, false); }
+} catch (_) {}
+renderCmd();
 refresh();
 setInterval(refresh, 5000);
 </script>

@@ -248,13 +248,26 @@ CREATE TABLE IF NOT EXISTS payouts (
 );
 CREATE INDEX IF NOT EXISTS idx_payouts_status ON payouts(status);
 CREATE INDEX IF NOT EXISTS idx_payouts_addr   ON payouts(addr);
-CREATE INDEX IF NOT EXISTS idx_payouts_batch  ON payouts(batch_id);
+
+CREATE TABLE IF NOT EXISTS block_allocations (
+    block_id INTEGER NOT NULL,
+    addr     TEXT    NOT NULL,
+    amount   INTEGER NOT NULL,
+    PRIMARY KEY (block_id, addr)
+);
 
 CREATE TABLE IF NOT EXISTS pool_revenue (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
     block_id   INTEGER NOT NULL UNIQUE,
     fee_units  INTEGER NOT NULL,
     created_at REAL    NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS pool_halts (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    reason      TEXT    NOT NULL,
+    created_at  REAL    NOT NULL,
+    resolved_at REAL
 );
 """
 
@@ -274,6 +287,7 @@ class Ledger:
             self.conn.execute("ALTER TABLE payouts ADD COLUMN pre_key TEXT")
         if "batch_id" not in cols:
             self.conn.execute("ALTER TABLE payouts ADD COLUMN batch_id TEXT")
+        self.conn.execute("CREATE INDEX IF NOT EXISTS idx_payouts_batch ON payouts(batch_id)")
 
     def close(self):
         with self.lock:
@@ -366,6 +380,104 @@ class Ledger:
                 "SELECT * FROM blocks WHERE status = 'pending' ORDER BY height ASC"
             ).fetchall()]
 
+    def confirmed_blocks_since(self, min_height: int):
+        with self.lock:
+            return [dict(r) for r in self.conn.execute(
+                "SELECT * FROM blocks WHERE status = 'confirmed' AND height >= ? ORDER BY height DESC",
+                (min_height,),
+            ).fetchall()]
+
+    def active_halt(self):
+        """Returns the latest unresolved durable pool halt, or None."""
+        with self.lock:
+            row = self.conn.execute(
+                "SELECT * FROM pool_halts WHERE resolved_at IS NULL ORDER BY id DESC LIMIT 1"
+            ).fetchone()
+            return dict(row) if row else None
+
+    def record_halt(self, reason: str, now: float):
+        with self.lock:
+            c = self.conn
+            c.execute("BEGIN IMMEDIATE")
+            try:
+                c.execute(
+                    "INSERT INTO pool_halts(reason, created_at) VALUES (?, ?)",
+                    (reason[:240], now),
+                )
+                c.execute("COMMIT")
+            except Exception:
+                c.execute("ROLLBACK")
+                raise
+
+    def reverse_confirmed_block(self, block_id: int, now: float) -> dict:
+        """Reverses a confirmed block that was replaced by a deeper reorg.
+
+        Deducts each miner's persisted allocation from confirmed_units; any
+        shortfall (funds already paid out or pre-upgrade block lacking
+        block_allocations rows) is recorded as a durable halt in pool_halts
+        within the same SQLite transaction so payouts stop even across restarts.
+        """
+        with self.lock:
+            c = self.conn
+            c.execute("BEGIN IMMEDIATE")
+            try:
+                row = c.execute(
+                    "SELECT * FROM blocks WHERE id = ? AND status = 'confirmed'", (block_id,)
+                ).fetchone()
+                if not row:
+                    c.execute("ROLLBACK")
+                    return {"reversed": 0, "deficit": 0, "deficits": []}
+                allocs = c.execute(
+                    "SELECT addr, amount FROM block_allocations WHERE block_id = ?", (block_id,)
+                ).fetchall()
+                total_reversed = 0
+                total_deficit = 0
+                deficits = []
+                if not allocs:
+                    # Legacy confirmed block without persisted allocations: fail closed
+                    gross = int(row["reward"]) + int(row["fees"])
+                    total_deficit = max(1, gross)
+                    deficits.append(("legacy_untracked", total_deficit))
+                else:
+                    for a in allocs:
+                        addr = a["addr"]
+                        amt = int(a["amount"])
+                        bal_row = c.execute(
+                            "SELECT confirmed_units FROM balances WHERE addr = ?", (addr,)
+                        ).fetchone()
+                        avail = int(bal_row["confirmed_units"]) if bal_row else 0
+                        deduct = min(avail, amt)
+                        if deduct > 0:
+                            c.execute(
+                                "UPDATE balances SET confirmed_units = confirmed_units - ? WHERE addr = ?",
+                                (deduct, addr),
+                            )
+                            total_reversed += deduct
+                        if deduct < amt:
+                            short = amt - deduct
+                            total_deficit += short
+                            deficits.append((addr, short))
+                c.execute("DELETE FROM block_allocations WHERE block_id = ?", (block_id,))
+                c.execute("DELETE FROM pool_revenue WHERE block_id = ?", (block_id,))
+                c.execute(
+                    "UPDATE blocks SET status = 'orphaned', settled_at = ? WHERE id = ?",
+                    (now, block_id),
+                )
+                if total_deficit > 0:
+                    reason = (
+                        f"confirmed block #{block_id} at height {int(row['height'])} reorged out "
+                        f"with {total_deficit} units unrecovered; operator reconciliation required"
+                    )
+                    c.execute(
+                        "INSERT INTO pool_halts(reason, created_at) VALUES (?, ?)",
+                        (reason[:240], now),
+                    )
+                c.execute("COMMIT")
+                return {"reversed": total_reversed, "deficit": total_deficit, "deficits": deficits}
+            except Exception:
+                c.execute("ROLLBACK")
+                raise
+
     def mark_block_orphaned(self, block_id: int, now: float):
         with self.lock:
             c = self.conn
@@ -449,6 +561,10 @@ class Ledger:
                            ON CONFLICT(addr) DO UPDATE SET
                              confirmed_units = confirmed_units + excluded.confirmed_units""",
                         (addr, amt, now),
+                    )
+                    c.execute(
+                        "INSERT OR REPLACE INTO block_allocations(block_id, addr, amount) VALUES (?, ?, ?)",
+                        (block_id, addr, amt),
                     )
                 c.execute(
                     "INSERT INTO pool_revenue(block_id, fee_units, created_at) VALUES (?, ?, ?)",
@@ -710,12 +826,57 @@ class Ledger:
                 c.execute("ROLLBACK")
                 raise
 
-    def prune_old_shares(self, keep_after_ts: float):
+    def prune_old_shares(self, keep_after_ts: float, min_work_window: int = 0, pplns_mult: float = 2.0):
+        """Prunes old shares while preserving every pending block's PPLNS window and the active tip window."""
         with self.lock:
             c = self.conn
             c.execute("BEGIN IMMEDIATE")
             try:
-                c.execute("DELETE FROM shares WHERE ts < ?", (keep_after_ts,))
+                def sql_window_min_id(max_ts, target_work: int):
+                    if target_work <= 0:
+                        return None
+                    if max_ts is None:
+                        row = c.execute(
+                            """SELECT id FROM (
+                                   SELECT id, SUM(diff) OVER (ORDER BY id DESC) AS cum
+                                   FROM shares
+                               ) WHERE cum >= ? ORDER BY id DESC LIMIT 1""",
+                            (target_work,),
+                        ).fetchone()
+                    else:
+                        row = c.execute(
+                            """SELECT id FROM (
+                                   SELECT id, SUM(diff) OVER (ORDER BY id DESC) AS cum
+                                   FROM shares WHERE ts <= ?
+                               ) WHERE cum >= ? ORDER BY id DESC LIMIT 1""",
+                            (max_ts, target_work),
+                        ).fetchone()
+                    # If cumulative work never reaches target_work, keep all shares (id >= 0)
+                    return int(row["id"]) if row else 0
+
+                bounds = []
+                pend_rows = c.execute(
+                    "SELECT found_at, diff_work FROM blocks WHERE status = 'pending'"
+                ).fetchall()
+                for pb in pend_rows:
+                    wt = max(1, int(int(pb["diff_work"]) * pplns_mult))
+                    bid = sql_window_min_id(float(pb["found_at"]), wt)
+                    if bid is not None:
+                        bounds.append(bid)
+
+                if min_work_window > 0:
+                    tid = sql_window_min_id(None, min_work_window)
+                    if tid is not None:
+                        bounds.append(tid)
+
+                min_keep_id = min(bounds) if bounds else None
+                if min_keep_id == 0:
+                    c.execute("COMMIT")
+                    return
+                if min_keep_id is not None:
+                    c.execute("DELETE FROM shares WHERE ts < ? AND id < ?", (keep_after_ts, min_keep_id))
+                else:
+                    c.execute("DELETE FROM shares WHERE ts < ?", (keep_after_ts,))
                 c.execute("COMMIT")
             except Exception:
                 c.execute("ROLLBACK")
@@ -1032,6 +1193,7 @@ class Worker:
         "endpoint", "addr", "tag", "nonce_prefix", "share_diff",
         "prev_share_diff", "diff_changed_at",
         "connected_at", "last_seen", "share_times", "accepted", "stale", "invalid",
+        "verified",
     )
 
     def __init__(self, endpoint, addr: str, tag: str, nonce_prefix: int, init_diff: int, now: float):
@@ -1048,6 +1210,7 @@ class Worker:
         self.accepted = 0
         self.stale = 0
         self.invalid = 0
+        self.verified = False
 
     def adjust_vardiff(self, now: float, min_diff: int, max_diff: int):
         """Proportional vardiff (0.25x..16x per step) with prev_share_diff grace for in-flight GPU batches."""
@@ -1117,8 +1280,13 @@ class KindPool:
         self.last_work_turn = -1
         self.last_work_core = b""
         self.dropped_packets = 0
+        self.share_flush_errors = 0
 
-        # Check if a prior run left a halted payout in DB
+        # Check if a prior run left a halted payout or durable reorg halt in DB
+        halt = self.ledger.active_halt()
+        if halt:
+            self.payout_halted = True
+            self.payout_halt_reason = halt["reason"]
         blk = self.ledger.blocking_payout()
         if blk and blk["status"] == "halted":
             self.payout_halted = True
@@ -1164,15 +1332,21 @@ class KindPool:
                 return
             batch = self.share_buf
             self.share_buf = []
-        self.ledger.record_shares_batch(batch)
+        try:
+            self.ledger.record_shares_batch(batch)
+        except Exception:
+            with self.share_buf_lock:
+                self.share_buf = batch + self.share_buf
+                self.share_flush_errors += 1
+            raise
 
     def _share_flush_loop(self):
         while not self.stop_event.is_set():
             self.stop_event.wait(SHARE_FLUSH_INTERVAL_SEC)
             try:
                 self.flush_shares()
-            except Exception:
-                pass
+            except Exception as e:
+                print(f"[pool] share flush error (retained for retry): {e}", file=sys.stderr)
 
     def _pack_job(self, job: Job, worker: Worker) -> bytes:
         s_diff = min(worker.share_diff, max(1, job.block_diff_work))
@@ -1201,14 +1375,18 @@ class KindPool:
             pass
 
     def _evict_dead_workers_locked(self, now: float):
-        dead = [ep for ep, w in self.workers.items() if now - w.last_seen > WORKER_TIMEOUT_SEC]
+        dead = [
+            ep for ep, w in self.workers.items()
+            if now - w.last_seen > (WORKER_TIMEOUT_SEC if w.verified else 15.0)
+        ]
         for ep in dead:
             del self.workers[ep]
 
     def _broadcast_job(self, job: Job):
         with self.lock:
             self._evict_dead_workers_locked(time.time())
-            targets = list(self.workers.values())
+            # Only push unsolicited job updates to workers that proved return-path reachability
+            targets = [w for w in self.workers.values() if w.verified]
         for w in targets:
             try:
                 self.sock.sendto(self._pack_job(job, w), w.endpoint)
@@ -1312,8 +1490,16 @@ class KindPool:
                 self._evict_dead_workers_locked(now)
                 if endpoint not in self.workers:
                     if len(self.workers) >= self.args.max_workers:
-                        self.dropped_packets += 1
-                        return
+                        # Evict oldest unverified HELLO slot before rejecting new miners
+                        unverified = [
+                            (w.connected_at, ep) for ep, w in self.workers.items() if not w.verified
+                        ]
+                        if unverified:
+                            unverified.sort()
+                            del self.workers[unverified[0][1]]
+                        else:
+                            self.dropped_packets += 1
+                            return
                     ip_count = sum(1 for ep in self.workers if ep[0] == ip)
                     if ip_count >= self.args.max_workers_per_ip:
                         self.dropped_packets += 1
@@ -1382,7 +1568,6 @@ class KindPool:
                 self._enqueue_share(now, w.addr, w.tag, job_id, 0, 2)
                 self._send_ack(endpoint, ACK_DUP, job_id, w.share_diff, w.accepted)
                 return
-            job.seen_nonces.add(nonc)
 
         digest = core_hash(job.core, nonc)
         effective_share_diff = min(w.share_diff, max(1, job.block_diff_work))
@@ -1398,6 +1583,15 @@ class KindPool:
                 self._enqueue_share(now, w.addr, w.tag, job_id, 0, 2)
                 self._send_ack(endpoint, ACK_LOW_DIFF, job_id, w.share_diff, w.accepted)
                 return
+
+        with self.lock:
+            if nonc in job.seen_nonces:
+                w.invalid += 1
+                self._enqueue_share(now, w.addr, w.tag, job_id, 0, 2)
+                self._send_ack(endpoint, ACK_DUP, job_id, w.share_diff, w.accepted)
+                return
+            job.seen_nonces.add(nonc)
+            w.verified = True
 
         w.accepted += 1
         self._enqueue_share(now, w.addr, w.tag, job_id, credited_diff, 0)
@@ -1461,7 +1655,31 @@ class KindPool:
             else:
                 self.ledger.mark_block_orphaned(int(b["id"]), now)
 
-        self.ledger.prune_old_shares(now - 86400.0)
+        # Re-check recently confirmed blocks against deeper reorgs and reverse if replaced
+        reorg_min_h = max(0, tip_height - max(256, self.args.maturity_blocks * 4))
+        for b in self.ledger.confirmed_blocks_since(reorg_min_h):
+            h = int(b["height"])
+            try:
+                canon = self.node.get_block(h)
+            except Exception:
+                continue
+            canon_hash = str(canon.get("hash", "")).lower()
+            if canon_hash and canon_hash != str(b["hash"]).lower():
+                rev = self.ledger.reverse_confirmed_block(int(b["id"]), now)
+                if rev["deficit"] > 0:
+                    with self.lock:
+                        self.payout_halted = True
+                        self.payout_halt_reason = (
+                            f"confirmed block #{b['id']} at height {h} reorged out with "
+                            f"{rev['deficit']} units already paid out; operator reconciliation required"
+                        )
+
+        with self.lock:
+            cur_work = self.current_job.block_diff_work if self.current_job else 0
+        min_work_win = int(cur_work * self.args.pplns_mult) if cur_work > 0 else 0
+        self.ledger.prune_old_shares(
+            now - 86400.0, min_work_window=min_work_win, pplns_mult=self.args.pplns_mult
+        )
 
     def _payout_loop(self):
         while not self.stop_event.is_set():
@@ -1485,6 +1703,15 @@ class KindPool:
         'sent' payouts; verifies on-chain WOTS key rotation past KEEP.
         """
         now = time.time()
+        halt = self.ledger.active_halt()
+        if halt:
+            with self.lock:
+                self.payout_halted = True
+                self.payout_halt_reason = halt["reason"]
+            return
+        with self.lock:
+            if self.payout_halted:
+                return
         inflight = self.ledger.blocking_payout()
         if inflight:
             rows = self.ledger.batch_rows(inflight)
@@ -1515,17 +1742,24 @@ class KindPool:
                     tip_h = info_tip_height(self.node.get_info())
                     tx = self.node.get_tx(tx_hash)
                     h = int(tx.get("height", -1))
-                    why = tx.get("why", "")
-                    if h >= 0 and not why:
+                    raw_why = tx.get("why")
+                    if h >= 0 and raw_why == "":
                         if tip_h >= h and (tip_h - h) >= self.args.payout_confirmations:
                             self.ledger.confirm_batch(pids, now)
-                    elif h >= 0 and why:
+                    elif h >= 0 and isinstance(raw_why, str) and raw_why != "":
                         # Never auto-refund an on-chain failed tx: kindelia.c keeps it in
                         # .sent and would replay it alongside a retry tx after a reorg.
                         self._halt_payouts(
                             pids,
-                            f"payout batch {pids[0]} failed on-chain at height {h}: {why}; inspect .sent",
+                            f"payout batch {pids[0]} failed on-chain at height {h}: {raw_why}; inspect .sent",
                         )
+                    elif h >= 0 and raw_why is None:
+                        # Fail closed when execution outcome 'why' is absent (e.g. historical proxy past KEEP).
+                        if tip_h >= h and (tip_h - h) >= self.args.payout_confirmations:
+                            self._halt_payouts(
+                                pids,
+                                f"payout batch {pids[0]} at height {h} lacks execution receipt 'why'; inspect chain & .sent",
+                            )
                     return
                 except urllib.error.HTTPError as e:
                     if e.code == 404:
@@ -1781,9 +2015,9 @@ def make_http_handler(pool: KindPool, html_bytes: bytes):
             elif path == "/api/stats":
                 self._json(200, pool.stats_snapshot(), cors=True)
             elif path == "/api/blocks":
-                self._json(200, {"blocks": pool.ledger.recent_blocks(50)})
+                self._json(200, {"blocks": pool.ledger.recent_blocks(50)}, cors=True)
             elif path == "/api/payouts":
-                self._json(200, {"payouts": pool.ledger.recent_payouts(50)})
+                self._json(200, {"payouts": pool.ledger.recent_payouts(50)}, cors=True)
             elif path == "/api/miners":
                 workers = pool.active_workers_snapshot()
                 by_addr = {}
@@ -1794,11 +2028,11 @@ def make_http_handler(pool: KindPool, html_bytes: bytes):
                     a = r["addr"]
                     r["hashrate_15m"] = pool.ledger.hashrate_window(900.0, a)
                     r["active_workers"] = len(by_addr.get(a, []))
-                self._json(200, {"miners": rows})
+                self._json(200, {"miners": rows}, cors=True)
             elif path.startswith("/api/miner/"):
                 addr = normalize_addr(path[len("/api/miner/"):])
                 if not addr:
-                    self._json(400, {"error": "invalid address: expected 64 hex chars"})
+                    self._json(400, {"error": "invalid address: expected 64 hex chars"}, cors=True)
                     return
                 bal = pool.ledger.miner_balance(addr) or {
                     "addr": addr, "confirmed_units": 0, "paid_units": 0,
@@ -1812,7 +2046,7 @@ def make_http_handler(pool: KindPool, html_bytes: bytes):
                     "hashrate_15m": pool.ledger.hashrate_window(900.0, addr),
                     "workers": workers,
                     "payouts": pool.ledger.recent_payouts(30, addr=addr),
-                })
+                }, cors=True)
             else:
                 self._json(404, {"error": "not found"})
 

@@ -30,7 +30,7 @@ Download prebuilt releases from [GitHub Releases](https://github.com/itsanderz/k
 ## Limitations
 
 - Payouts require a dedicated `wallet.key` used exclusively by `pool.py`. Never sign from that wallet externally while the pool is running, or a Winternitz one-time key can be reused.
-- `kind-mine.cu` (NVIDIA CUDA) is verified bit-exact (`sm_75`–`sm_90` fatbin, 0 bytes register spill, `2.008 GH/s` on RTX 3090). `kind-mine-metal.m` (Apple Silicon Metal) compiles via CI on `macos-14` (`arm64`) and needs user hardware benchmarking.
+- `kind-mine.cu` (NVIDIA CUDA) is verified bit-exact (`sm_75`–`sm_90` fatbin, 0 bytes register spill, `1.65–2.01 GH/s` measured on RTX 3090 depending on clocks and thermal state). `kind-mine-metal.m` (Apple Silicon Metal) compiles via CI on `macos-latest` (`arm64`) and needs user hardware benchmarking.
 - UDP jobs and shares are unencrypted; addresses are public payout destinations. Run the HTTP dashboard behind nginx (`deploy/nginx-pool.conf`).
 
 ## Build from Source

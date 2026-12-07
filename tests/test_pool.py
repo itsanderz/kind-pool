@@ -152,7 +152,7 @@ class TestKindPool(unittest.TestCase):
             pid1 = ledger.reserve_payout(miner_a, 2_000_000, 1000, pre_key, now)
             tx1 = "ee" * 32
             ledger.set_payout_tx(pid1, tx1)
-            node.txs[tx1] = {"hash": tx1, "from": pool_addr, "height": 5}
+            node.txs[tx1] = {"hash": tx1, "from": pool_addr, "height": 5, "why": ""}
             node.height = 7  # best.height = 6 -> depth 1 < 2: must NOT confirm yet
             pool.run_payout_tick()
             self.assertIsNotNone(ledger.blocking_payout())
@@ -215,13 +215,185 @@ class TestKindPool(unittest.TestCase):
             batch_id, pids = ledger.reserve_payout_batch(items, "a0" * 32, now + 2)
             self.assertEqual(len(pids), 3)
             ledger.set_batch_tx(pids, "fb" * 32)
-            node.txs["fb" * 32] = {"hash": "fb" * 32, "from": pool_addr, "height": 10}
+            node.txs["fb" * 32] = {"hash": "fb" * 32, "from": pool_addr, "height": 10, "why": ""}
             node.height = 13  # best.height = 12 -> depth 2 >= payout_confirmations
             node.entries[pool_addr]["key"] = "a1" * 32
             pool.run_payout_tick()
             self.assertIsNone(ledger.blocking_payout())
             for m in miners:
                 self.assertEqual(ledger.miner_balance(m)["paid_units"], 2_999_000)
+        finally:
+            pool.stop()
+            ledger.close()
+
+    def test_reorg_reversal_missing_why_and_legacy_migration(self):
+        # 1. Pre-batch legacy schema migration succeeds without error
+        import sqlite3
+        legacy_db = os.path.join(self.tmp, "legacy.db")
+        conn = sqlite3.connect(legacy_db)
+        conn.executescript("""
+            CREATE TABLE payouts (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                addr TEXT NOT NULL,
+                amount INTEGER NOT NULL,
+                fee INTEGER NOT NULL,
+                tx_hash TEXT,
+                status TEXT NOT NULL,
+                created_at REAL NOT NULL,
+                confirmed_at REAL,
+                error TEXT
+            );
+        """)
+        conn.close()
+        leg = kp.Ledger(legacy_db)
+        cols = {r["name"] for r in leg.conn.execute("PRAGMA table_info(payouts)").fetchall()}
+        self.assertIn("batch_id", cols)
+        self.assertIn("pre_key", cols)
+        leg.close()
+
+        # 2. Missing 'why' in /tx response must halt fail-closed, never confirm
+        pool_addr = "bb" * 32
+        miner_a = "cc" * 32
+        ledger = kp.Ledger(self.db_path)
+        node = kp.MockNodeClient(pool_addr)
+        args = make_args(self.db_path, min_payout=1_000_000, payout_fee=1000, payout_confirmations=2, maturity_blocks=1)
+        pool = kp.KindPool(args, node, ledger)
+        pool.pool_addr = pool_addr
+        try:
+            now = time.time()
+            ledger.record_share(now, miner_a, "w1", 1, 100)
+            bid = ledger.record_block(1, "11" * 32, 1, miner_a, "w1", 5_000_000, 0, 100, now + 0.1)
+            node.blocks[1] = {"height": 1, "hash": "11" * 32, "txns": []}
+            node.height = 5
+            pool.check_maturity_once()
+            self.assertEqual(ledger.miner_balance(miner_a)["confirmed_units"], 4_950_000)
+
+            # Deep reorg replaces already-confirmed block 1 -> credits must reverse cleanly
+            node.blocks[1] = {"height": 1, "hash": "22" * 32, "txns": []}
+            pool.check_maturity_once()
+            self.assertEqual(ledger.miner_balance(miner_a)["confirmed_units"], 0)
+
+            # Re-credit and test missing 'why' halts
+            bid2 = ledger.record_block(2, "33" * 32, 2, miner_a, "w1", 5_000_000, 0, 100, now + 0.2)
+            ledger.settle_block_pplns(bid2, 0, 0, 2.0, now + 0.3)
+            pid = ledger.reserve_payout(miner_a, 2_000_000, 1000, "a0" * 32, now)
+            tx_no_why = "ab" * 32
+            ledger.set_payout_tx(pid, tx_no_why)
+            node.txs[tx_no_why] = {"hash": tx_no_why, "from": pool_addr, "height": 2}
+            node.height = 6
+            pool.run_payout_tick()
+            blk = ledger.blocking_payout()
+            self.assertIsNotNone(blk)
+            self.assertEqual(blk["status"], "halted")
+            self.assertEqual(ledger.miner_balance(miner_a)["paid_units"], 0)
+        finally:
+            pool.stop()
+            ledger.close()
+
+    def test_durable_reorg_deficit_halt_and_sql_share_prune(self):
+        pool_addr = "bb" * 32
+        miner_a = "dd" * 32
+        db = os.path.join(self.tmp, "reorg_halt.db")
+        ledger = kp.Ledger(db)
+        node = kp.MockNodeClient(pool_addr)
+        args = make_args(db, min_payout=1_000_000, payout_fee=1000, payout_confirmations=1, maturity_blocks=1)
+        pool = kp.KindPool(args, node, ledger)
+        pool.pool_addr = pool_addr
+        try:
+            now = time.time()
+            # Slow-pool share pruning: 30 shares of diff=10 (total=300) before a pending block needing 200
+            t0 = now - 90000.0
+            for i in range(30):
+                ledger.record_share(t0 + i, miner_a, "w1", 1, 10)
+            ledger.record_block(10, "aa" * 32, 10, miner_a, "w1", 5_000_000, 0, 100, t0 + 100.0)
+            # Prune with cutoff > t0+30: must preserve at least 20 shares (work=200) for pending block
+            ledger.prune_old_shares(now - 86400.0, min_work_window=50, pplns_mult=2.0)
+            rem = ledger.conn.execute("SELECT COALESCE(SUM(diff), 0) AS s FROM shares").fetchone()["s"]
+            self.assertGreaterEqual(rem, 200)
+
+            # Confirmed block -> pay miner -> deep reorg creates deficit -> durable halt persists across restart
+            node.blocks[10] = {"height": 10, "hash": "aa" * 32, "txns": []}
+            node.height = 15
+            pool.check_maturity_once()
+            bal_before = ledger.miner_balance(miner_a)["confirmed_units"]
+            self.assertEqual(bal_before, 4_950_000)
+            pid = ledger.reserve_payout(miner_a, 4_000_000, 1000, "a0" * 32, now)
+            ledger.set_payout_tx(pid, "cc" * 32)
+            node.txs["cc" * 32] = {"hash": "cc" * 32, "from": pool_addr, "height": 12, "why": ""}
+            pool.run_payout_tick()
+            self.assertIsNone(ledger.blocking_payout())
+            # Deep reorg removes block 10 after 4,000,000 was already paid out
+            node.blocks[10] = {"height": 10, "hash": "99" * 32, "txns": []}
+            pool.check_maturity_once()
+            self.assertIsNotNone(ledger.active_halt())
+            self.assertTrue(pool.payout_halted)
+        finally:
+            pool.stop()
+            ledger.close()
+
+        # Restart with fresh KindPool on the same DB: halt must still be active and block signing
+        ledger2 = kp.Ledger(db)
+        pool2 = kp.KindPool(args, node, ledger2)
+        pool2.pool_addr = pool_addr
+        try:
+            self.assertTrue(pool2.payout_halted)
+            self.assertIsNotNone(ledger2.active_halt())
+            pool2.run_payout_tick()
+            self.assertIsNone(ledger2.blocking_payout())
+        finally:
+            pool2.stop()
+            ledger2.close()
+
+    def test_100_block_16_way_batch_payout_soak(self):
+        """100-block soak with 16 miners, 16-way NanoBend batches, exact conservation, and WOTS rotation."""
+        pool_addr = "aa" * 32
+        miners = [f"{i + 1:064x}" for i in range(16)]
+        db = os.path.join(self.tmp, "soak100.db")
+        ledger = kp.Ledger(db)
+        node = kp.MockNodeClient(pool_addr)
+        args = make_args(
+            db, min_payout=1_000_000, payout_fee=1600,
+            payout_confirmations=2, maturity_blocks=2, fee_bps=100,
+        )
+        pool = kp.KindPool(args, node, ledger)
+        pool.pool_addr = pool_addr
+        try:
+            now = time.time()
+            # Seed equal shares for all 16 miners
+            for m in miners:
+                ledger.record_share(now, m, "rig", 1, 100)
+            # Mine and mature 100 canonical blocks (10 Ki = 10,000,000 units each)
+            for h in range(1, 101):
+                bh = f"{h:064x}"
+                ledger.record_block(h, bh, h, miners[h % 16], "rig", 10_000_000, 0, 1600, now + h * 0.01)
+                node.blocks[h] = {"height": h, "hash": bh, "txns": []}
+            node.height = 105
+            pool.check_maturity_once()
+
+            # Verify exact PPLNS + pool fee conservation across 100 blocks
+            total_confirmed = sum(ledger.miner_balance(m)["confirmed_units"] for m in miners)
+            rev = ledger.conn.execute("SELECT COALESCE(SUM(fee_units), 0) AS s FROM pool_revenue").fetchone()["s"]
+            self.assertEqual(total_confirmed + rev, 100 * 10_000_000)
+
+            # Execute a 16-way NanoBend batch payout across all 16 miners in 1 WOTS tx
+            payable = ledger.next_payable_miners(args.min_payout, limit=16)
+            self.assertEqual(len(payable), 16)
+            fee_each, rem = divmod(args.payout_fee, 16)
+            items = [(r["addr"], int(r["confirmed_units"]) - (fee_each + (1 if i < rem else 0)), fee_each + (1 if i < rem else 0))
+                     for i, r in enumerate(payable)]
+            nb_body = kp.build_batch_send_nb([(a, amt) for a, amt, _ in items])
+            self.assertEqual(nb_body.count("++-("), 16)
+            _, pids = ledger.reserve_payout_batch(items, node.entries[pool_addr]["key"], now + 200)
+            txh = "f0" * 32
+            ledger.set_batch_tx(pids, txh)
+            node.txs[txh] = {"hash": txh, "from": pool_addr, "height": 103, "why": ""}
+            node.entries[pool_addr]["key"] = "b1" * 32
+            node.height = 106
+            pool.run_payout_tick()
+            self.assertIsNone(ledger.blocking_payout())
+            self.assertFalse(pool.payout_halted)
+            total_paid = sum(ledger.miner_balance(m)["paid_units"] for m in miners)
+            self.assertEqual(total_paid + args.payout_fee + rev, 100 * 10_000_000)
         finally:
             pool.stop()
             ledger.close()
